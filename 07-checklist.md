@@ -1,0 +1,44 @@
+# 07. MASTER CHECKLIST
+**Важно:** подготовленные документы не означают реализованный код или проверенную клиническую эффективность. Не считать процент готовности разработки по количеству файлов.
+
+## Gate 0 — исследование
+- [x] Проект продукта и PRD.
+- [x] Черновик клинических методов/реестра источников (НЕ экспертное одобрение).
+- [x] Проектные ERD, API таблицы, risk register, acceptance scenarios.
+- [x] Архитектурный проект, user flows и правила AI safety.
+- [ ] Утверждение названия, целевой аудитории и scope.
+- [ ] Независимая психологическая экспертиза, лицензии/переводы.
+- [ ] Юридическая проверка (KZ/GDPR/store/health claims).
+- [ ] Формальная спецификация OpenAPI 3.1 и machine validation.
+- [ ] UI-прототип, UX usability и accessibility audit.
+- [ ] Android/iOS permissions and blocker spike с устройствами.
+
+## Gate 1 — локальный MVP
+- [ ] Flutter app shell, onboarding и guest mode.
+- [ ] Локальные immutable программы и упражнения.
+- [ ] Task scheduler + states + idempotent events + DST.
+- [ ] Journal, check-ins, weekly review, адаптация с подтверждением.
+- [ ] Offline SOS, notifications, локальная privacy.
+- [ ] Unit/widget/integration accessibility tests.
+
+## Gate 2 — digital habits
+- [ ] Android usage access и статистика с coverage.
+- [ ] Проверка разрешенного OS механизма ограничений.
+- [ ] Отмена мгновенно/офлайн, bypass для emergency, fail-open.
+- [ ] OEM/version/device tests; iOS отдельный entitlement gate.
+
+## Gate 3 — облако/контент
+- [ ] Auth/session, owner isolation, optional sync.
+- [ ] Tombstone deletion, consent revoke, export.
+- [ ] Admin clinical review + audit; migration tests.
+- [ ] AI gateway optional, no privileged actions, red-team eval.
+
+## Gate 4 — пилот/релиз
+- [ ] Expert-approved content, license clearance.
+- [ ] External legal/privacy review and incident response.
+- [ ] Human pilot and adverse effects monitoring.
+- [ ] Store compliance, multilingual/accessibility QA.
+- [ ] No critical issues, release owner approval and rollback.
+
+## Evidence
+Ссылки на GitHub PR/коммит, CI run, артефакты device tests, reviewer sign-off, legal sign-off обязательны перед отметкой `[x]` для реализации или release gate. Контрольные сценарии — [11-acceptance-tests.md](11-acceptance-tests.md).
