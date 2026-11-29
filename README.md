@@ -58,3 +58,8 @@
 - [SQLite](contracts/sqlite-draft.sql)
 
 All contracts remain drafts until validation and gate acceptance. No clinical or production readiness claimed.
+
+- [41. Evidence register](41-evidence-register.md)
+- [42. Card review protocol](42-card-review-protocol.md)
+- [43. Card evidence matrix](43-card-evidence-matrix.md)
+- [44. Personalization contract](44-personalization-contract.md)
