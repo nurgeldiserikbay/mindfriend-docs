@@ -68,3 +68,7 @@ All contracts remain drafts until validation and gate acceptance. No clinical or
 - [46. Sync reconciliation](46-sync-reconciliation.md)
 - [47. Privileged access](47-privileged-access-contract.md)
 - [48. Admin factor lifecycle](48-admin-factor-lifecycle.md)
+
+- [49. Final audit](49-final-audit.md)
+- [50. Retention contract](50-retention-contract.md)
+- [PostgreSQL grants](contracts/postgres-grants-draft.sql) and [negative privilege fixtures](contracts/postgres-grants-invariants.sql)
