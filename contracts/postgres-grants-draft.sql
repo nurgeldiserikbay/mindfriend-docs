@@ -1,0 +1,22 @@
+-- Reference grants for a fresh dedicated user database; run as migration administrator.
+-- Login provisioning is external. Worker/auth groups intentionally receive no data access
+-- until reviewed scoped functions exist. This is not a complete deployment migration.
+BEGIN;
+CREATE ROLE mf_user_runtime NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+CREATE ROLE mf_auth_service NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+CREATE ROLE mf_export_worker NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+CREATE ROLE mf_deletion_worker NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+REVOKE ALL ON ALL TABLES IN SCHEMA public FROM PUBLIC;
+REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA public FROM PUBLIC;
+GRANT USAGE ON SCHEMA public TO mf_user_runtime;
+GRANT SELECT ON program_version,program_card TO mf_user_runtime;
+GRANT SELECT,INSERT,UPDATE ON goal,enrollment,task_occurrence,observation,check_in,journal_entry,adaptation_proposal TO mf_user_runtime;
+GRANT SELECT,INSERT ON task_event,consent,sync_change TO mf_user_runtime;
+GRANT SELECT,INSERT,UPDATE ON idempotency TO mf_user_runtime;
+-- No DELETE, auth/session/token access, audit mutation, or role management.
+-- Consent changes, content eligibility, task projection and change feed must be
+-- transactional application operations; grants alone do not enforce business rules.
+-- Before production, restrict catalog reads to approved content projection.
+-- Auth, export, deletion and publication remain blocked pending scoped functions.
+COMMIT;
