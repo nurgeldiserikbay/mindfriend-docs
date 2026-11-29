@@ -27,3 +27,34 @@
 | [AGENTS.md](AGENTS.md) | Правила для Claude/ИИ |
 
 **Статус:** спецификации v0.2 draft, не клинически проверенный продукт. Перед запуском обязательны психологическая, юридическая и платформенная проверки. Русский, казахский, английский — целевые языки. Android-first, локальный режим без регистрации/ИИ/сети.
+## Specification completion and validation
+- [19. documentation-gates](19-documentation-gates.md)
+- [20. product-rules](20-product-rules.md)
+- [21. program-catalog](21-program-catalog.md)
+- [22. exercise-cards](22-exercise-cards.md)
+- [23. engine-formal-spec](23-engine-formal-spec.md)
+- [24. content-evidence-review](24-content-evidence-review.md)
+- [25. restriction-engine](25-restriction-engine.md)
+- [26. storage-contract](26-storage-contract.md)
+- [27. auth-session-contract](27-auth-session-contract.md)
+- [28. local-storage](28-local-storage.md)
+- [29. admin-panel](29-admin-panel.md)
+- [30. mobile-screen-spec](30-mobile-screen-spec.md)
+- [31. admin-permissions](31-admin-permissions.md)
+- [32. monetization](32-monetization.md)
+- [33. threat-model](33-threat-model.md)
+- [34. infrastructure](34-infrastructure.md)
+- [35. nonfunctional-requirements](35-nonfunctional-requirements.md)
+- [36. contract-audit](36-contract-audit.md)
+- [37. admin-auth-security](37-admin-auth-security.md)
+- [38. import-task-transactions](38-import-task-transactions.md)
+- [39. traceability](39-traceability.md)
+- [40. architecture-decisions](40-architecture-decisions.md)
+- [Contract validation workflow](.github/workflows/docs-contracts.yml)
+- [User OpenAPI](contracts/openapi.json)
+- [Admin OpenAPI](contracts/admin-openapi.json)
+- [PostgreSQL](contracts/postgres-draft.sql)
+- [Admin PostgreSQL](contracts/admin-postgres-draft.sql)
+- [SQLite](contracts/sqlite-draft.sql)
+
+All contracts remain drafts until validation and gate acceptance. No clinical or production readiness claimed.
