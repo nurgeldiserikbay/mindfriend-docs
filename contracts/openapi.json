@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "MindFriend API draft",
-    "version": "0.6.0-draft",
+    "version": "0.7.0-draft",
     "description": "Contract baseline; response domain schemas and authentication lifecycle require further specification."
   },
   "servers": [
@@ -3302,6 +3302,145 @@
           }
         }
       }
+    },
+    "/me/export/{id}/redeem": {
+      "post": {
+        "operationId": "redeemExport",
+        "description": "Authenticated owner with recent authentication; atomically consume token before streaming archive. Interrupted download requires new token. No token in URL or logs.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "downloadToken"
+                ],
+                "properties": {
+                  "downloadToken": {
+                    "type": "string",
+                    "minLength": 32,
+                    "maxLength": 512
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Export archive",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/zip": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3401,7 +3540,8 @@
         "required": [
           "type",
           "occurredAt",
-          "expectedVersion"
+          "expectedVersion",
+          "operationId"
         ],
         "properties": {
           "type": {
@@ -3456,6 +3596,14 @@
               "skipped",
               "cancelled"
             ]
+          },
+          "lateConfirmed": {
+            "type": "boolean",
+            "description": "Required true for completion after the scheduled window; server determines lateness."
+          },
+          "operationId": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "allOf": [
@@ -4043,13 +4191,23 @@
           "sessionId": {
             "type": "string",
             "format": "uuid"
+          },
+          "idleExpiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "absoluteExpiresAt": {
+            "type": "string",
+            "format": "date-time"
           }
         },
         "required": [
           "accessToken",
           "refreshToken",
           "expiresIn",
-          "sessionId"
+          "sessionId",
+          "idleExpiresAt",
+          "absoluteExpiresAt"
         ],
         "additionalProperties": false
       },
@@ -5115,12 +5273,17 @@
               },
               "payload": {
                 "$ref": "#/components/schemas/TaskView"
+              },
+              "enrollmentLocalId": {
+                "type": "string",
+                "format": "uuid"
               }
             },
             "required": [
               "category",
               "localId",
-              "payload"
+              "payload",
+              "enrollmentLocalId"
             ],
             "additionalProperties": false
           },
