@@ -1,0 +1,34 @@
+# 30. Mobile UX screen specification
+Draft; Android-first, RU/KK/EN, no clinical claims. Navigation: Today, Programs, Progress, Settings; Calendar from Today; quick support and restriction override accessible globally when relevant. Guest entry never gated by login. Back preserves unsaved input only in memory unless user explicitly saves. No streak loss, shame copy or forced engagement.
+
+| ID | Screen | Primary controls | Exceptional state |
+|---|---|---|---|
+| U01 | Welcome | Continue locally; sign in optional | No network: local entry remains |
+| U02 | Eligibility and boundaries | Confirm adult status and self-help scope | Underage: neutral exit; no enrollment |
+| U03 | Goal selection | Select program and personal goal | No selection: browse or exit |
+| U04 | Baseline | Start observation or skip | Missing permission: manual mode |
+| U05 | Today | Next optional task, schedule, quick support | No tasks: rest or choose optional activity |
+| U06 | Exercise | Read steps, start, complete, skip, stop | Revoked content: unavailable with explanation |
+| U07 | Calendar | Day/week, move future task, edit availability | No valid slot: unscheduled |
+| U08 | Check-in | Optional burden and wellbeing input | Skip without penalty |
+| U09 | Progress | Period, source, coverage, task completion | Insufficient data: no comparative percentage |
+| U10 | Program review | Keep, simplify, repeat, pause, maintenance | Stale proposal: refresh, no silent application |
+| U11 | Program management | Pause/resume/stop, confirm consequences | Existing enrollment: choose explicitly |
+| U12 | Restrictions | Capability, selected apps, schedule, preview | Unsupported: reminder only |
+| U13 | Restriction status | Actual verified state, disable all | Disable failure: OS recovery instructions |
+| U14 | Journal | Local entry, edit, delete, optional sync consent | Key unavailable: safe recovery, no reset |
+| U15 | Quick support | Offline resources, emergency access, exit | Unknown region: choose country; no invented numbers |
+| U16 | Settings | Language, timezone, notifications, accessibility | Timezone change: preview |
+| U17 | Privacy | Consent by purpose, export, deletion | Offline cloud action: explain pending/not submitted |
+| U18 | Account | Email challenge, verify, session management | Expired code: resend; local use remains |
+| U19 | Guest import | Category counts, conflict choices, confirmation | Decline: preserve guest workspace |
+| U20 | Subscription | Free/premium comparison, restore purchase | Offline entitlement uncertain: preserve essential functions |
+| U21 | Content update | Version change, approval status, replacement choice | Expired content: neutral planning only |
+| U22 | Optional AI | Consent, approved intents, preview suggestions | Unavailable: deterministic alternatives |
+
+## Shared screen states
+Every data screen supports initial, loading (only actual asynchronous operation), ready, empty, offline, recoverable error, permission denied, stale data and unavailable as applicable. Local tasks never wait for cloud. Error copy explains what happened, whether data saved, and next action. Destructive actions require scope preview and confirmation; emergency disable never requires confirmation. No optimistic claim of successful OS enforcement or server deletion.
+## Design system
+Semantic colors surface/text/accent/error; no color-only status. Default 16sp body, 24sp heading, 48dp minimum touch target, 8dp spacing grid; support system font scaling and dark mode. Contrast WCAG AA target, TalkBack labels, logical focus, reduced motion, no flashing, charts have textual equivalent. Localized dates, plural rules and flexible text wrapping. Avoid clinical scores and red/green judgment of user behavior. All proposed tokens subject to usability review.
+## Navigation acceptance
+UX01 guest offline entry; UX02 underage exit; UX03 skip baseline; UX04 skip exercise; UX05 no data; UX06 stale proposal; UX07 disable offline; UX08 unsupported restriction; UX09 account switch; UX10 consent revoke; UX11 large text; UX12 screen reader; UX13 reduced motion; UX14 all locales; UX15 no purchase gate on safety; UX16 unsaved input; UX17 timezone preview; UX18 revoked content. Interactive prototype and visual validation remain pending.
