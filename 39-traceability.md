@@ -35,4 +35,7 @@ All mappings provisional; exact test IDs and evidence links required before acce
 | FR-14 | ENG-03,ENG-06,PER-07 | specified only |
 | FR-15 | S04,S09,L15,PRIV-07,PRIV-09,PRIV-12 | specified only |
 | FR-16 | AA01 through AA15,AF-01 through AF-15,PRIV-10,PRIV-11 | specified only |
-FR-02, FR-07 and FR-08 exact UX/card/restriction coverage still requires review. No test marked passed without run evidence.
+| FR-02 | UX01,UX02,UX03,UX11,UX12,UX14 | specified only |
+| FR-07 | UX04,UX18,ENG-14,PER-06; individual review records P01-T01 through P05-T12 (60 cards) | specified only; card reviews pending |
+| FR-08 | R01 through R16,UX07,UX08,L12 | specified only; device/store validation pending |
+All 16 requirements now have explicit scenario references. This is traceability coverage, not proof of complete test coverage or passing tests. No test marked passed without run evidence.
