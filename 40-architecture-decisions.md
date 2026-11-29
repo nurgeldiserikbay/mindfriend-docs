@@ -1,0 +1,26 @@
+# 40. Architecture decision register
+Status: proposed baseline for owner approval, not evidence of implementation.
+| ID | Decision | Alternative / rationale | Verification |
+|---|---|---|---|
+| ADR-01 | Android-first Flutter, native Kotlin adapter | Native-only increases duplicate UI effort | device spike, 14 |
+| ADR-02 | Local-first, guest without account | Cloud-first prevents offline/private use | 28, AUTH, L |
+| ADR-03 | Optional NestJS/PostgreSQL sync | Mandatory cloud increases data exposure | 05,26 |
+| ADR-04 | Separate admin identity and database | Shared identity expands privilege blast radius | 37, AA |
+| ADR-05 | WebAuthn admin, cookie and CSRF | Bearer in browser storage increases exposure | admin OpenAPI, AA |
+| ADR-06 | Deterministic program engine | LLM-driven state is nondeterministic | 23, ENG |
+| ADR-07 | Immutable versioned approved cards | Mutable content breaks reproducibility | 24, SQL |
+| ADR-08 | One primary enrollment including paused | Concurrent programs increase scheduling conflicts | 20, SQL fixture |
+| ADR-09 | Append-only task events and atomic projection | Mutable status alone loses correction history | 38, IT |
+| ADR-10 | Device-local voluntary restrictions, fail-open | Remote enforcement introduces abuse risk | 25, R |
+| ADR-11 | Separate consent for sync, diary and AI | Bundled consent violates user control | 16, SEC |
+| ADR-12 | No ads, free safety and core programs | Engagement-driven monetization conflicts with purpose | 32, BILL |
+| ADR-13 | Adult-only nonclinical MVP | Clinical/child programs require additional review | 01,06 |
+| ADR-14 | Signed content manifests and revocation | Unsigned remote content risks tampering | 17,29 |
+| ADR-15 | Optional constrained AI, no direct mutation | Autonomous AI cannot safely change plans | 13 |
+| ADR-16 | RU/KK/EN reviewed locales | Unreviewed machine translation risks safety errors | 24,35 |
+| ADR-17 | PostgreSQL owner RLS plus application authorization | Single layer insufficient | 33,37 |
+| ADR-18 | Explicit staged guest import | Automatic migration violates consent | 38 |
+| ADR-19 | No provider/region selection until legal review | Premature hosting decision risks residency breach | 16,34 |
+| ADR-20 | CI validates contracts before implementation | Manual review alone misses structural defects | docs-contracts.yml |
+## Change control
+Each decision needs owner, date, accepted commit, alternatives and impact on requirements, API, SQL, UX, privacy and tests. Superseding decisions must reference previous IDs; no silent replacement. Clinical, legal, device/store and security reviews remain independent gates. Do not treat proposed limits, session durations or commercial terms as approved.
