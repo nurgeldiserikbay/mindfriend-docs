@@ -142,3 +142,20 @@ BEGIN
  IF EXISTS(SELECT 1 FROM sync_snapshot_item WHERE owner_id=o AND snapshot_id=s) THEN RAISE EXCEPTION 'snapshot cascade failed'; END IF;
 END $snapshot$;
 ROLLBACK;
+
+BEGIN;
+INSERT INTO account(id,email,status) VALUES ('00000000-0000-0000-0000-000000000001','a@example.invalid','active');
+DO $feed$
+DECLARE o uuid := '00000000-0000-0000-0000-000000000001'; k text;
+BEGIN
+ FOREACH k IN ARRAY ARRAY['enrollment','task','observation','checkIn','consent','goal','journalEntry'] LOOP
+ INSERT INTO sync_change(owner_id,entity_type,entity_id,revision) VALUES(o,k,gen_random_uuid(),1);
+ END LOOP;
+ FOREACH k IN ARRAY ARRAY['restriction','auth_session','unknown'] LOOP
+ BEGIN
+ INSERT INTO sync_change(owner_id,entity_type,entity_id,revision) VALUES(o,k,gen_random_uuid(),1);
+ RAISE EXCEPTION 'forbidden feed kind accepted: %',k;
+ EXCEPTION WHEN check_violation THEN NULL; END;
+ END LOOP;
+END $feed$;
+ROLLBACK;
