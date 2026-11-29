@@ -86,7 +86,7 @@ CREATE TABLE adaptation_proposal (
 CREATE TABLE sync_change (
  owner_id uuid REFERENCES account(id), cursor bigint GENERATED ALWAYS AS IDENTITY,
  entity_type text NOT NULL, entity_id uuid NOT NULL, revision bigint NOT NULL CHECK(revision>0),
- tombstone boolean NOT NULL DEFAULT false, PRIMARY KEY(owner_id,cursor)
+ tombstone boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(owner_id,cursor)
 );
 CREATE TABLE idempotency (
  owner_id uuid REFERENCES account(id), operation_id uuid, payload_hash text NOT NULL,
@@ -233,3 +233,12 @@ CREATE INDEX export_claim ON export_job(status,lease_until,created_at);
 -- Lease ownership is legal only while a job is eligible for processing.
 ALTER TABLE export_job ADD CONSTRAINT export_lease_status CHECK (lease_id IS NULL OR status='pending');
 ALTER TABLE deletion_job ADD CONSTRAINT deletion_lease_status CHECK ((status='running') = (lease_id IS NOT NULL));
+
+-- Serialize owner feed publication before allocating a cursor; identity alone is not commit order.
+CREATE TABLE sync_owner_state (
+ owner_id uuid PRIMARY KEY REFERENCES account(id), retention_floor bigint NOT NULL DEFAULT 0 CHECK(retention_floor>=0)
+);
+ALTER TABLE sync_owner_state ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sync_owner_state FORCE ROW LEVEL SECURITY;
+CREATE POLICY owner_scope ON sync_owner_state USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
+CREATE INDEX sync_change_retention ON sync_change(owner_id,created_at,cursor);
