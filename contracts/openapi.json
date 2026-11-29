@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "MindFriend API draft",
-    "version": "0.3.0-draft",
+    "version": "0.4.0-draft",
     "description": "Contract baseline; response domain schemas and authentication lifecycle require further specification."
   },
   "servers": [
@@ -159,6 +159,19 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "locale",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ru",
+                "kk",
+                "en"
+              ]
+            }
           }
         ],
         "responses": {
@@ -167,7 +180,16 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Envelope"
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ProgramDetail"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
                 }
               }
             }
@@ -1557,7 +1579,16 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Envelope"
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SyncResponse"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
                 }
               }
             }
@@ -1919,7 +1950,16 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Envelope"
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AiResponse"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
                 }
               }
             }
@@ -3101,7 +3141,8 @@
             ]
           },
           "expectedVersion": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 1
           }
         }
       },
@@ -3130,9 +3171,77 @@
             "format": "date-time"
           },
           "expectedVersion": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 1
+          },
+          "windowStart": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "windowEnd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "localDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "correctedEventId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "correctedStatus": {
+            "type": "string",
+            "enum": [
+              "done",
+              "skipped",
+              "cancelled"
+            ]
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "rescheduled"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "windowStart",
+                "windowEnd",
+                "localDate",
+                "timezone"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "corrected"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "correctedEventId",
+                "correctedStatus"
+              ]
+            }
+          }
+        ]
       },
       "Observation": {
         "type": "object",
@@ -3141,7 +3250,9 @@
           "metric",
           "date",
           "source",
-          "coverageState"
+          "coverageState",
+          "scopeHash",
+          "value"
         ],
         "properties": {
           "metric": {
@@ -3171,8 +3282,38 @@
               "number",
               "null"
             ]
+          },
+          "scopeHash": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "coverageState": {
+                  "const": "missing"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "type": "null"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "value": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        ]
       },
       "CheckIn": {
         "type": "object",
@@ -3211,7 +3352,8 @@
             ]
           },
           "expectedVersion": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 1
           }
         }
       },
@@ -3247,15 +3389,13 @@
       },
       "Sync": {
         "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "cursor",
-          "deviceId",
-          "changes"
-        ],
         "properties": {
           "cursor": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
           },
           "deviceId": {
             "type": "string",
@@ -3264,10 +3404,17 @@
           "changes": {
             "type": "array",
             "items": {
-              "type": "object"
-            }
+              "$ref": "#/components/schemas/SyncChange"
+            },
+            "maxItems": 100
           }
-        }
+        },
+        "required": [
+          "cursor",
+          "deviceId",
+          "changes"
+        ],
+        "additionalProperties": false
       },
       "Empty": {
         "type": "object",
@@ -3294,7 +3441,35 @@
             ]
           },
           "approvedContext": {
-            "type": "object"
+            "type": "object",
+            "properties": {
+              "cardId": {
+                "type": "string"
+              },
+              "programVersion": {
+                "type": "string"
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "ru",
+                  "kk",
+                  "en"
+                ]
+              },
+              "completionRate": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 1
+              }
+            },
+            "required": [
+              "locale"
+            ],
+            "additionalProperties": false
           },
           "consentVersion": {
             "type": "string"
@@ -3750,6 +3925,355 @@
         },
         "required": [
           "ok"
+        ],
+        "additionalProperties": false
+      },
+      "SyncChange": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "operationId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "entityId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "baseRevision": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "kind": {
+                "const": "observation"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/Observation"
+              }
+            },
+            "required": [
+              "operationId",
+              "entityId",
+              "baseRevision",
+              "kind",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "operationId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "entityId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "baseRevision": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "kind": {
+                "const": "checkIn"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/CheckIn"
+              }
+            },
+            "required": [
+              "operationId",
+              "entityId",
+              "baseRevision",
+              "kind",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "operationId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "entityId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "baseRevision": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "kind": {
+                "const": "taskEvent"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/TaskEvent"
+              }
+            },
+            "required": [
+              "operationId",
+              "entityId",
+              "baseRevision",
+              "kind",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "operationId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "entityId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "baseRevision": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "kind": {
+                "const": "enrollmentChange"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/EnrollmentChange"
+              }
+            },
+            "required": [
+              "operationId",
+              "entityId",
+              "baseRevision",
+              "kind",
+              "payload"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "SyncResult": {
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "applied",
+              "duplicate",
+              "conflict",
+              "consent_revoked",
+              "invalid"
+            ]
+          },
+          "revision": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "operationId",
+          "status",
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "SyncRemoteChange": {
+        "type": "object",
+        "properties": {
+          "entityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "enrollment",
+              "task",
+              "observation",
+              "checkIn",
+              "consent"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "tombstone": {
+            "type": "boolean"
+          },
+          "payload": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/EnrollmentView"
+              },
+              {
+                "$ref": "#/components/schemas/TaskView"
+              },
+              {
+                "$ref": "#/components/schemas/Observation"
+              },
+              {
+                "$ref": "#/components/schemas/CheckIn"
+              },
+              {
+                "$ref": "#/components/schemas/Consent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "entityId",
+          "kind",
+          "revision",
+          "tombstone",
+          "payload"
+        ],
+        "additionalProperties": false
+      },
+      "SyncResponse": {
+        "type": "object",
+        "properties": {
+          "cursor": {
+            "type": "string"
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "resetRequired": {
+            "type": "boolean"
+          },
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SyncResult"
+            },
+            "maxItems": 100
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SyncRemoteChange"
+            },
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "cursor",
+          "hasMore",
+          "resetRequired",
+          "results",
+          "changes"
+        ],
+        "additionalProperties": false
+      },
+      "AiResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "suggestion",
+              "unavailable",
+              "safety_redirect"
+            ]
+          },
+          "cardIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 3
+          },
+          "message": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "requiresConfirmation": {
+            "const": true
+          }
+        },
+        "required": [
+          "status",
+          "cardIds",
+          "message",
+          "requiresConfirmation"
+        ],
+        "additionalProperties": false
+      },
+      "CardView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "instructions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 20
+          },
+          "durationMinutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "instructions",
+          "durationMinutes"
+        ],
+        "additionalProperties": false
+      },
+      "ProgramDetail": {
+        "type": "object",
+        "properties": {
+          "program": {
+            "$ref": "#/components/schemas/ProgramSummary"
+          },
+          "contentHash": {
+            "type": "string"
+          },
+          "signature": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "cards": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CardView"
+            },
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "program",
+          "contentHash",
+          "signature",
+          "expiresAt",
+          "cards"
         ],
         "additionalProperties": false
       }
