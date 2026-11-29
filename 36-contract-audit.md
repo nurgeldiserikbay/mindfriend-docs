@@ -15,7 +15,7 @@ Status: partial review, not release approval. Reviewed 26-storage-contract, 28-l
 | C11 | Admin storage and MFA lifecycle incomplete | partial: separate admin DDL and WebAuthn lifecycle specified; API, grants and tests pending |
 | C12 | SQL role grants and privileged RLS paths incomplete | partial: privileged role boundaries specified; executable grants/functions and runtime tests pending |
 | C13 | API expectedVersion vs response revision | corrected in API: expectedVersion equals current revision; tests pending |
-| C14 | Import preview has no selected payload transfer | open: define bounded staged import |
-| C15 | Task event projection not formalized in DDL | open: deterministic fold and transaction tests |
+| C14 | Import preview has no selected payload transfer | partial: bounded payload and transactional protocol defined; dependency/provenance schema and staging DDL pending |
+| C15 | Task event projection not formalized in DDL | partial: transition/fold rules specified; event sequence, projection DDL and tests pending |
 ## Closure
 Each finding requires linked changed files, positive and negative tests, reviewer and commit. SQL edits alone do not count as executed tests. No production data or deployment. Clinical, legal and device approvals remain independent gates.
