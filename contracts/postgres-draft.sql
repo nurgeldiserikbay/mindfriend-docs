@@ -20,6 +20,11 @@ CREATE TABLE program_version (
  content_hash text NOT NULL, status text NOT NULL CHECK(status IN ('draft','approved','revoked','retired')),
  expires_at timestamptz NOT NULL, PRIMARY KEY(program_id,version,locale)
 );
+CREATE TABLE program_card (
+ program_id text NOT NULL, version text NOT NULL, locale text NOT NULL, card_id text NOT NULL,
+ content_hash text NOT NULL, PRIMARY KEY(program_id,version,locale,card_id),
+ FOREIGN KEY(program_id,version,locale) REFERENCES program_version
+);
 CREATE TABLE goal (
  owner_id uuid REFERENCES account(id), id uuid, metric text NOT NULL,
  target numeric, revision bigint NOT NULL CHECK(revision>0), deleted_at timestamptz,
@@ -31,17 +36,19 @@ CREATE TABLE enrollment (
  state text NOT NULL CHECK(state IN ('draft','baseline','active','maintenance','paused','completed','stopped')),
  safety_hold boolean NOT NULL DEFAULT false, timezone text NOT NULL,
  revision bigint NOT NULL CHECK(revision>0),
- PRIMARY KEY(owner_id,id),
+ PRIMARY KEY(owner_id,id), UNIQUE(owner_id,id,program_id,version,locale),
  FOREIGN KEY(program_id,version,locale) REFERENCES program_version
 );
 CREATE UNIQUE INDEX one_primary_enrollment ON enrollment(owner_id)
  WHERE state IN ('baseline','active','maintenance','paused');
 CREATE TABLE task_occurrence (
  owner_id uuid, id uuid, enrollment_id uuid NOT NULL, card_id text NOT NULL,
+ program_id text NOT NULL, version text NOT NULL, locale text NOT NULL,
  sequence integer NOT NULL CHECK(sequence>0), local_date date NOT NULL,
  intended_time time, timezone text NOT NULL, offset_minutes integer,
  window_start timestamptz, window_end timestamptz, revision bigint NOT NULL CHECK(revision>0),
- PRIMARY KEY(owner_id,id), FOREIGN KEY(owner_id,enrollment_id) REFERENCES enrollment,
+ PRIMARY KEY(owner_id,id), FOREIGN KEY(owner_id,enrollment_id,program_id,version,locale) REFERENCES enrollment(owner_id,id,program_id,version,locale),
+ FOREIGN KEY(program_id,version,locale,card_id) REFERENCES program_card,
  UNIQUE(owner_id,enrollment_id,card_id,sequence),
  CHECK((window_start IS NULL AND window_end IS NULL) OR
  (window_start IS NOT NULL AND window_end IS NOT NULL AND window_end>window_start))
@@ -96,7 +103,8 @@ CREATE TABLE audit_event (
 );
 CREATE TABLE auth_session (
  owner_id uuid, id uuid, device_id uuid NOT NULL, refresh_digest bytea NOT NULL UNIQUE,
- expires_at timestamptz NOT NULL, revoked_at timestamptz,
+ issued_at timestamptz NOT NULL, idle_expires_at timestamptz NOT NULL, absolute_expires_at timestamptz NOT NULL, revoked_at timestamptz,
+ CHECK(issued_at < idle_expires_at AND idle_expires_at <= absolute_expires_at),
  PRIMARY KEY(owner_id,id), FOREIGN KEY(owner_id,device_id) REFERENCES device
 );
 -- Restriction rules deliberately absent: local only.
@@ -173,3 +181,20 @@ CREATE POLICY owner_scope ON import_preview USING (owner_id = nullif(current_set
 
 -- Paused enrollment reserves the primary slot; stop it before starting another.
 -- Owner account lookup must use a separately reviewed authentication role.
+
+-- Export jobs and single-use token digests; atomic redemption checks owner, expiry and consent/deletion status.
+CREATE TABLE export_job (
+ owner_id uuid REFERENCES account(id), id uuid, status text NOT NULL CHECK(status IN ('pending','completed','failed','expired')),
+ created_at timestamptz NOT NULL, expires_at timestamptz NOT NULL, object_key text,
+ PRIMARY KEY(owner_id,id), CHECK(status <> 'completed' OR object_key IS NOT NULL)
+);
+CREATE TABLE export_token (
+ digest bytea PRIMARY KEY, owner_id uuid NOT NULL, job_id uuid NOT NULL, expires_at timestamptz NOT NULL, consumed_at timestamptz,
+ FOREIGN KEY(owner_id,job_id) REFERENCES export_job
+);
+ALTER TABLE export_job ENABLE ROW LEVEL SECURITY;
+ALTER TABLE export_job FORCE ROW LEVEL SECURITY;
+CREATE POLICY owner_scope ON export_job USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
+ALTER TABLE export_token ENABLE ROW LEVEL SECURITY;
+ALTER TABLE export_token FORCE ROW LEVEL SECURITY;
+CREATE POLICY owner_scope ON export_token USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
