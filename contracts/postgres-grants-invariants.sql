@@ -15,5 +15,8 @@ BEGIN
  IF NOT has_column_privilege('mf_user_runtime','sync_owner_state','owner_id','UPDATE') THEN RAISE EXCEPTION 'feed lock privilege missing'; END IF;
  IF has_column_privilege('mf_user_runtime','sync_owner_state','retention_floor','UPDATE') THEN RAISE EXCEPTION 'runtime can advance retention floor'; END IF;
  IF has_table_privilege('mf_user_runtime','sync_owner_state','DELETE') THEN RAISE EXCEPTION 'runtime can delete feed state'; END IF;
+ IF has_table_privilege('mf_user_runtime','pending_enrollment','SELECT') THEN RAISE EXCEPTION 'pending credential exposed'; END IF;
+ IF has_table_privilege('mf_user_runtime','terms_acceptance','INSERT') THEN RAISE EXCEPTION 'unscoped terms acceptance'; END IF;
+ IF has_table_privilege('mf_user_runtime','terms_acceptance','UPDATE') THEN RAISE EXCEPTION 'terms history mutable'; END IF;
 END $;
 ROLLBACK;
