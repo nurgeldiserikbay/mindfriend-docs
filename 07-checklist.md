@@ -42,3 +42,17 @@
 
 ## Evidence
 Ссылки на GitHub PR/коммит, CI run, артефакты device tests, reviewer sign-off, legal sign-off обязательны перед отметкой `[x]` для реализации или release gate. Контрольные сценарии — [11-acceptance-tests.md](11-acceptance-tests.md).
+
+## Documentation handoff checkpoint
+- [x] Draft OpenAPI user/admin contracts and reference PostgreSQL/SQLite DDL exist.
+- [x] Draft 60 exercise cards and individual evidence mapping exist.
+- [x] Explicit scenario references for FR-01 through FR-16 exist (semantic audit pending).
+- [x] Mobile/admin screen specifications and HTML prototypes exist.
+- [x] Staged agent handoff in AGENTS.md.
+- [ ] Confirm CI results at pinned commit; fix failures and validate negative fixtures.
+- [ ] Verify exact traceability IDs and cross-document consistency (36,39).
+- [ ] Validate prototype flows and accessibility; resolve placeholders.
+- [ ] Complete executable privilege grants, worker leases, sync/hold persistence and retention decisions.
+- [ ] Owner accepts ADRs and weighted gates in 19 with evidence.
+- [ ] Independent clinical/legal/locale/device approvals before relevant release.
+Documentation presence is not gate acceptance; all implementation gates remain open until actual evidence. Earlier approximate percentages are not formal gate scores.
