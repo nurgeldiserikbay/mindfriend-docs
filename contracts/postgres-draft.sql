@@ -229,3 +229,7 @@ CREATE TABLE deletion_ledger (
 CREATE INDEX deletion_claim ON deletion_job(status,lease_until,created_at);
 CREATE INDEX export_claim ON export_job(status,lease_until,created_at);
 -- No runtime grants to deletion tables. Restore replay and worker functions are privileged.
+
+-- Lease ownership is legal only while a job is eligible for processing.
+ALTER TABLE export_job ADD CONSTRAINT export_lease_status CHECK (lease_id IS NULL OR status='pending');
+ALTER TABLE deletion_job ADD CONSTRAINT deletion_lease_status CHECK ((status='running') = (lease_id IS NOT NULL));
