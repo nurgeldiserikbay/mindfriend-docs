@@ -19,5 +19,7 @@ BEGIN
  IF has_table_privilege('mf_user_runtime','terms_acceptance','INSERT') THEN RAISE EXCEPTION 'unscoped terms acceptance'; END IF;
  IF has_table_privilege('mf_user_runtime','terms_acceptance','UPDATE') THEN RAISE EXCEPTION 'terms history mutable'; END IF;
  IF has_table_privilege('mf_user_runtime','sync_snapshot_item','SELECT') THEN RAISE EXCEPTION 'unscoped snapshot read'; END IF;
+ IF has_table_privilege('mf_user_runtime','refresh_retry','SELECT,INSERT,UPDATE,DELETE') THEN RAISE EXCEPTION 'runtime retry access granted'; END IF;
+ IF has_table_privilege('mf_auth_service','refresh_retry','SELECT,INSERT,UPDATE,DELETE') THEN RAISE EXCEPTION 'unscoped auth retry access granted'; END IF;
 END $checks$;
 ROLLBACK;
