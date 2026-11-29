@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "MindFriend API draft",
-    "version": "0.4.0-draft",
+    "version": "0.5.0-draft",
     "description": "Contract baseline; response domain schemas and authentication lifecycle require further specification."
   },
   "servers": [
@@ -3054,6 +3054,252 @@
           }
         }
       }
+    },
+    "/me/export/{id}": {
+      "get": {
+        "operationId": "getExportStatus",
+        "description": "Owner only; download issuance requires recent authentication. Token single-use, proposed TTL 5 minutes; never log token.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ExportStatus"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/me/export/{id}/download": {
+      "post": {
+        "operationId": "issueExportDownload",
+        "description": "Owner only; download issuance requires recent authentication. Token single-use, proposed TTL 5 minutes; never log token.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ExportDownload"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3142,7 +3388,8 @@
           },
           "expectedVersion": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "description": "Must equal current resource revision; stale value returns 409 without mutation."
           }
         }
       },
@@ -3172,7 +3419,8 @@
           },
           "expectedVersion": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "description": "Must equal current resource revision; stale value returns 409 without mutation."
           },
           "windowStart": {
             "type": [
@@ -3353,7 +3601,8 @@
           },
           "expectedVersion": {
             "type": "integer",
-            "minimum": 1
+            "minimum": 1,
+            "description": "Must equal current resource revision; stale value returns 409 without mutation."
           }
         }
       },
@@ -3414,7 +3663,8 @@
           "deviceId",
           "changes"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "Journal operations require current diary_sync consent in addition to sync consent; reject before persistence. Never sync restriction state. Revocation wins over queued operations."
       },
       "Empty": {
         "type": "object",
@@ -4053,6 +4303,68 @@
               "payload"
             ],
             "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "operationId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "entityId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "baseRevision": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "kind": {
+                "const": "goal"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/GoalSync"
+              }
+            },
+            "required": [
+              "operationId",
+              "entityId",
+              "baseRevision",
+              "kind",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "operationId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "entityId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "baseRevision": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "kind": {
+                "const": "journalEntry"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/JournalSync"
+              }
+            },
+            "required": [
+              "operationId",
+              "entityId",
+              "baseRevision",
+              "kind",
+              "payload"
+            ],
+            "additionalProperties": false
           }
         ]
       },
@@ -4089,60 +4401,428 @@
         "additionalProperties": false
       },
       "SyncRemoteChange": {
-        "type": "object",
-        "properties": {
-          "entityId": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "enrollment",
-              "task",
-              "observation",
-              "checkIn",
-              "consent"
-            ]
-          },
-          "revision": {
-            "type": "integer",
-            "minimum": 0
-          },
-          "tombstone": {
-            "type": "boolean"
-          },
-          "payload": {
-            "oneOf": [
-              {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "entityId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "kind": {
+                "const": "enrollment"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "tombstone": {
+                "const": false
+              },
+              "payload": {
                 "$ref": "#/components/schemas/EnrollmentView"
+              }
+            },
+            "required": [
+              "entityId",
+              "kind",
+              "revision",
+              "tombstone",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "entityId": {
+                "type": "string",
+                "format": "uuid"
               },
-              {
-                "$ref": "#/components/schemas/TaskView"
+              "kind": {
+                "const": "enrollment"
               },
-              {
-                "$ref": "#/components/schemas/Observation"
+              "revision": {
+                "type": "integer",
+                "minimum": 1
               },
-              {
-                "$ref": "#/components/schemas/CheckIn"
+              "tombstone": {
+                "const": true
               },
-              {
-                "$ref": "#/components/schemas/Consent"
-              },
-              {
+              "payload": {
                 "type": "null"
               }
-            ]
+            },
+            "required": [
+              "entityId",
+              "kind",
+              "revision",
+              "tombstone",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "entityId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "kind": {
+                "const": "task"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "tombstone": {
+                "const": false
+              },
+              "payload": {
+                "$ref": "#/components/schemas/TaskView"
+              }
+            },
+            "required": [
+              "entityId",
+              "kind",
+              "revision",
+              "tombstone",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "entityId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "kind": {
+                "const": "task"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "tombstone": {
+                "const": true
+              },
+              "payload": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "entityId",
+              "kind",
+              "revision",
+              "tombstone",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "entityId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "kind": {
+                "const": "observation"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "tombstone": {
+                "const": false
+              },
+              "payload": {
+                "$ref": "#/components/schemas/Observation"
+              }
+            },
+            "required": [
+              "entityId",
+              "kind",
+              "revision",
+              "tombstone",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "entityId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "kind": {
+                "const": "observation"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "tombstone": {
+                "const": true
+              },
+              "payload": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "entityId",
+              "kind",
+              "revision",
+              "tombstone",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "entityId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "kind": {
+                "const": "checkIn"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "tombstone": {
+                "const": false
+              },
+              "payload": {
+                "$ref": "#/components/schemas/CheckIn"
+              }
+            },
+            "required": [
+              "entityId",
+              "kind",
+              "revision",
+              "tombstone",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "entityId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "kind": {
+                "const": "checkIn"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "tombstone": {
+                "const": true
+              },
+              "payload": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "entityId",
+              "kind",
+              "revision",
+              "tombstone",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "entityId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "kind": {
+                "const": "consent"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "tombstone": {
+                "const": false
+              },
+              "payload": {
+                "$ref": "#/components/schemas/Consent"
+              }
+            },
+            "required": [
+              "entityId",
+              "kind",
+              "revision",
+              "tombstone",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "entityId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "kind": {
+                "const": "consent"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "tombstone": {
+                "const": true
+              },
+              "payload": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "entityId",
+              "kind",
+              "revision",
+              "tombstone",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "entityId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "kind": {
+                "const": "goal"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "tombstone": {
+                "const": false
+              },
+              "payload": {
+                "$ref": "#/components/schemas/GoalSync"
+              }
+            },
+            "required": [
+              "entityId",
+              "kind",
+              "revision",
+              "tombstone",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "entityId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "kind": {
+                "const": "goal"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "tombstone": {
+                "const": true
+              },
+              "payload": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "entityId",
+              "kind",
+              "revision",
+              "tombstone",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "entityId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "kind": {
+                "const": "journalEntry"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "tombstone": {
+                "const": false
+              },
+              "payload": {
+                "$ref": "#/components/schemas/JournalSync"
+              }
+            },
+            "required": [
+              "entityId",
+              "kind",
+              "revision",
+              "tombstone",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "entityId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "kind": {
+                "const": "journalEntry"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "tombstone": {
+                "const": true
+              },
+              "payload": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "entityId",
+              "kind",
+              "revision",
+              "tombstone",
+              "payload"
+            ],
+            "additionalProperties": false
           }
-        },
-        "required": [
-          "entityId",
-          "kind",
-          "revision",
-          "tombstone",
-          "payload"
-        ],
-        "additionalProperties": false
+        ]
       },
       "SyncResponse": {
         "type": "object",
@@ -4274,6 +4954,84 @@
           "signature",
           "expiresAt",
           "cards"
+        ],
+        "additionalProperties": false
+      },
+      "GoalSync": {
+        "type": "object",
+        "properties": {
+          "metric": {
+            "type": "string"
+          },
+          "target": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "metric",
+          "target"
+        ],
+        "additionalProperties": false
+      },
+      "JournalSync": {
+        "type": "object",
+        "properties": {
+          "ciphertext": {
+            "type": "string",
+            "maxLength": 262144
+          },
+          "keyVersion": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "ciphertext",
+          "keyVersion"
+        ],
+        "additionalProperties": false
+      },
+      "ExportStatus": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "completed",
+              "failed",
+              "expired"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "ExportDownload": {
+        "type": "object",
+        "properties": {
+          "downloadToken": {
+            "type": "string",
+            "minLength": 32
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "downloadToken",
+          "expiresAt"
         ],
         "additionalProperties": false
       }
