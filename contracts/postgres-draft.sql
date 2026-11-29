@@ -85,7 +85,7 @@ CREATE TABLE adaptation_proposal (
 );
 CREATE TABLE sync_change (
  owner_id uuid REFERENCES account(id), cursor bigint GENERATED ALWAYS AS IDENTITY,
- entity_type text NOT NULL, entity_id uuid NOT NULL, revision bigint NOT NULL CHECK(revision>0),
+ entity_type text NOT NULL CHECK(entity_type IN ('enrollment','task','observation','checkIn','consent','goal','journalEntry')), entity_id uuid NOT NULL, revision bigint NOT NULL CHECK(revision>0),
  tombstone boolean NOT NULL DEFAULT false, created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(owner_id,cursor)
 );
 CREATE TABLE idempotency (
