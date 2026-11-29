@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "MindFriend API draft",
-    "version": "0.5.0-draft",
+    "version": "0.6.0-draft",
     "description": "Contract baseline; response domain schemas and authentication lifecycle require further specification."
   },
   "servers": [
@@ -2924,7 +2924,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Explicit selected records only; current sync consent required. Validate dependency closure, reject unselected categories, journal, credentials and restriction state. Stage encrypted payload bound to owner and workspace; proposed TTL 15 minutes, maximum 500 records and 1 MiB."
       }
     },
     "/me/import/commit": {
@@ -3052,7 +3053,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Atomically recheck consent, preview hash, expiry and cloud revision; remap local IDs, preserve provenance, consume preview; stale preview returns 409. Never overwrite cloud history."
       }
     },
     "/me/export/{id}": {
@@ -4109,16 +4111,30 @@
                 "observations",
                 "checkIns"
               ]
-            }
+            },
+            "uniqueItems": true,
+            "minItems": 1
           },
           "workspaceId": {
             "type": "string",
             "format": "uuid"
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImportRecord"
+            },
+            "maxItems": 500
+          },
+          "consentVersion": {
+            "type": "string"
           }
         },
         "required": [
           "categories",
-          "workspaceId"
+          "workspaceId",
+          "records",
+          "consentVersion"
         ],
         "additionalProperties": false
       },
@@ -4135,12 +4151,16 @@
           },
           "conflictingEnrollment": {
             "type": "boolean"
+          },
+          "selectionHash": {
+            "type": "string"
           }
         },
         "required": [
           "previewId",
           "expiresAt",
-          "conflictingEnrollment"
+          "conflictingEnrollment",
+          "selectionHash"
         ],
         "additionalProperties": false
       },
@@ -4158,11 +4178,15 @@
               "useGuest",
               "noConflict"
             ]
+          },
+          "selectionHash": {
+            "type": "string"
           }
         },
         "required": [
           "previewId",
-          "decision"
+          "decision",
+          "selectionHash"
         ],
         "additionalProperties": false
       },
@@ -5034,6 +5058,115 @@
           "expiresAt"
         ],
         "additionalProperties": false
+      },
+      "ImportRecord": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "category": {
+                "const": "goals"
+              },
+              "localId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/GoalSync"
+              }
+            },
+            "required": [
+              "category",
+              "localId",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "category": {
+                "const": "enrollments"
+              },
+              "localId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/EnrollmentView"
+              }
+            },
+            "required": [
+              "category",
+              "localId",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "category": {
+                "const": "tasks"
+              },
+              "localId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/TaskView"
+              }
+            },
+            "required": [
+              "category",
+              "localId",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "category": {
+                "const": "observations"
+              },
+              "localId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/Observation"
+              }
+            },
+            "required": [
+              "category",
+              "localId",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "category": {
+                "const": "checkIns"
+              },
+              "localId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/CheckIn"
+              }
+            },
+            "required": [
+              "category",
+              "localId",
+              "payload"
+            ],
+            "additionalProperties": false
+          }
+        ]
       }
     }
   }
