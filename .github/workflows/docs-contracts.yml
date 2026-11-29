@@ -40,3 +40,5 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -d admin_contract -f contracts/admin-postgres-draft.sql
 
           psql -X -v ON_ERROR_STOP=1 -d user_contract -f contracts/postgres-invariants.sql
+          psql -X -v ON_ERROR_STOP=1 -d user_contract -f contracts/postgres-grants-draft.sql
+          psql -X -v ON_ERROR_STOP=1 -d user_contract -f contracts/postgres-grants-invariants.sql
