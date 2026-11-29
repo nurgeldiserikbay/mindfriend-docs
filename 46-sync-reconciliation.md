@@ -1,0 +1,13 @@
+# 46. Sync reconciliation
+Draft normative supplement to 26,28,38,45. Cloud optional; local safety never waits for network.
+## Outbox routing
+observation, checkIn, taskEvent, enrollmentChange, goal, journalEntry map to same-named SyncChange variants. Journal requires both sync and diary_sync. Enrollment creation uses dedicated endpoint; guest history uses explicit import only. Safety activation/release use dedicated endpoints, durable local queue separate from ordinary batch; never send device restriction state. Consent changes use dedicated endpoint and take priority. Task creation from offline generation currently lacks a cloud contract: do not silently drop or fabricate occurrences; cloud task synchronization remains blocked until creation protocol is specified.
+## Ordering
+Authenticate account/device, check revocation and current consent before returning any cached result. Deduplicate by owner/operation ID and canonical payload hash across routes; nested operation ID and expectedVersion must equal outer values where present. Each accepted mutation and change-feed append is atomic. Process dependent operations in order; stop dependent operations after conflict, independent operations may continue. No blind retry with changed payload.
+## Client reconciliation
+Commit page and cursor atomically. Ignore older revisions; equal revision with different payload is integrity error. Tombstone dominates stale writes. Never replace unsent local edits silently; preserve conflict for explicit resolution. Journal variants remain encrypted. Pending local hold dominates remote release. Revocation purges affected queued payloads and cached cloud-only data according to consent scope; local independent data remains.
+## Reset
+Expired cursor returns resetRequired=true, no partial page applied. Preserve local unsent operations separately, fetch authorized consistent snapshot, atomically replace cloud projection and cursor, then revalidate pending operations. Snapshot endpoint, pagination token and tombstone retention still require API definition; no cloud release before this.
+## Acceptance vectors
+SYNC-01 duplicate across direct/batch routes; SYNC-02 mismatched nested ID; SYNC-03 revoke before cached retry; SYNC-04 dependent task conflict; SYNC-05 independent operation continues; SYNC-06 crash before cursor commit; SYNC-07 older revision ignored; SYNC-08 equal revision divergent payload; SYNC-09 stale tombstone write; SYNC-10 encrypted journal conflict; SYNC-11 pending hold vs remote release; SYNC-12 reset preserves local edits; SYNC-13 guest never uploads; SYNC-14 restriction state rejected.
+These are specification vectors, not executed tests.
