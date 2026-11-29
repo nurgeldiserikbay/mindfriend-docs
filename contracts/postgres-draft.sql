@@ -266,3 +266,20 @@ ALTER TABLE sync_snapshot_item ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sync_snapshot_item FORCE ROW LEVEL SECURITY;
 CREATE POLICY owner_scope ON sync_snapshot_item USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
 CREATE INDEX sync_snapshot_expiry ON sync_snapshot(expires_at);
+
+-- Pending enrollment is not an account. Encrypt normalized email using a service-managed key.
+CREATE TABLE pending_enrollment (
+ id uuid PRIMARY KEY, credential_digest bytea NOT NULL UNIQUE,
+ email_digest bytea NOT NULL, email_ciphertext bytea NOT NULL, device_id uuid NOT NULL,
+ terms_version text NOT NULL, issued_at timestamptz NOT NULL DEFAULT now(), expires_at timestamptz NOT NULL,
+ consumed_at timestamptz, CHECK(expires_at>issued_at), CHECK(consumed_at IS NULL OR (consumed_at>=issued_at AND consumed_at<expires_at))
+);
+CREATE INDEX pending_enrollment_expiry ON pending_enrollment(expires_at);
+CREATE TABLE terms_acceptance (
+ owner_id uuid NOT NULL REFERENCES account(id), terms_version text NOT NULL,
+ accepted_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(owner_id,terms_version)
+);
+ALTER TABLE terms_acceptance ENABLE ROW LEVEL SECURITY;
+ALTER TABLE terms_acceptance FORCE ROW LEVEL SECURITY;
+CREATE POLICY owner_scope ON terms_acceptance USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
+-- No runtime grants on pending credentials or terms mutation; scoped auth transaction required.
