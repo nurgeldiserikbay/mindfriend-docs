@@ -21,3 +21,15 @@ Executable function bodies and integration tests remain pending; this document s
 
 ## Persistence and recovery
 Reference DDL adds export lease fields, deletion_job and deletion_ledger. Export remains pending while leased; claim requires pending status and absent/expired lease. Deletion claim transitions pending or expired running to running. Heartbeat extends only matching unexpired lease; terminal transition clears lease fields. Failed jobs require explicit retry policy, no infinite hot loop. Ledger UUID is pseudonymous personal data, access restricted, retention must cover backup expiry and legal review. Job and ledger survive account deletion; purge their records only after verified retention deadline. Tests PF-13 lease field consistency, PF-14 concurrent reclaim, PF-15 terminal lease clearance, PF-16 ledger retention. Executable functions and actual SQL execution still pending.
+
+## Enrollment and snapshot boundaries
+| Function | Caller | Input | Result |
+|---|---|---|---|
+| issue_pending_enrollment | auth_service | verified challenge ID, device ID, credential digest, encrypted normalized identity | pending credential metadata |
+| accept_cloud_enrollment | auth_service | credential digest, device ID, accepted terms version, operation ID | new account/session metadata or generic rejection |
+| create_sync_snapshot | user_runtime | authenticated device ID | snapshot ID and fixed cursor |
+| read_sync_snapshot_page | user_runtime | authenticated device ID, verified page token | bounded page or reset required |
+
+Issuance consumes the verified challenge atomically; no caller-supplied unverified identity is trusted. Enrollment serializes by normalized identity digest, then locks pending credential, validates expiry/device/current terms and deletion status, consumes credential, inserts account/device/feed state/terms/session in one transaction. No optional consent granted. Concurrent consumption cannot merge accounts. If exact response replay cannot be securely provided, require fresh verification; never persist plaintext bearer tokens. Snapshot operations derive owner from authenticated context, lock account then feed state, enforce consent revision, device status, expiry and page limit; no direct snapshot table grants. Snapshot quota must be decided before implementation. No new function EXECUTE grants until bodies and narrow RLS policies are reviewed.
+
+PF-17 unverified challenge rejected; PF-18 concurrent credential consumption; PF-19 rollback leaves no partial account; PF-20 stale terms rejected; PF-21 deletion blocks pending enrollment; PF-22 cross-device snapshot token rejected; PF-23 consent revocation blocks next page; PF-24 snapshot cursor fixed across pages. These are acceptance requirements, not executed tests.
