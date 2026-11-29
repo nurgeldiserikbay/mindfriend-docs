@@ -1,0 +1,21 @@
+# 36. Cross-contract audit
+Status: partial review, not release approval. Reviewed 26-storage-contract, 28-local-storage, both SQL drafts and current API shape.
+| ID | Finding | Status / closure |
+|---|---|---|
+| C01 | Observation revision missing in both SQL drafts | corrected in DDL; migration test pending |
+| C02 | PostgreSQL schedule lacks intended time, zone, offset | corrected in DDL; DST tests pending |
+| C03 | SQLite workspace schema_version missing | corrected in DDL |
+| C04 | Local restriction revision missing | corrected in DDL |
+| C05 | Paused enrollment could coexist with another primary | proposed reserve slot in both DDLs; owner approval and engine/API alignment pending |
+| C06 | API sync permits fewer entities than outbox | open: align goal, journal consent and import payload; never upload without consent |
+| C07 | Sync remote payload not discriminated by entity/tombstone | open: typed union and negative fixtures |
+| C08 | Account export job lacks retrieval endpoint | open: authenticated status and short-lived download |
+| C09 | Content card FK missing | open: immutable versioned card identity |
+| C10 | Auth session lacks idle/absolute distinction | open: align 27 and token rotation |
+| C11 | Admin storage and MFA lifecycle incomplete | open: separate identity and approvals |
+| C12 | SQL role grants and privileged RLS paths incomplete | open: test under actual runtime roles |
+| C13 | API expectedVersion vs response revision | open: define explicit mapping |
+| C14 | Import preview has no selected payload transfer | open: define bounded staged import |
+| C15 | Task event projection not formalized in DDL | open: deterministic fold and transaction tests |
+## Closure
+Each finding requires linked changed files, positive and negative tests, reviewer and commit. SQL edits alone do not count as executed tests. No production data or deployment. Clinical, legal and device approvals remain independent gates.
