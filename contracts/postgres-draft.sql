@@ -35,10 +35,11 @@ CREATE TABLE enrollment (
  FOREIGN KEY(program_id,version,locale) REFERENCES program_version
 );
 CREATE UNIQUE INDEX one_primary_enrollment ON enrollment(owner_id)
- WHERE state IN ('baseline','active','maintenance');
+ WHERE state IN ('baseline','active','maintenance','paused');
 CREATE TABLE task_occurrence (
  owner_id uuid, id uuid, enrollment_id uuid NOT NULL, card_id text NOT NULL,
  sequence integer NOT NULL CHECK(sequence>0), local_date date NOT NULL,
+ intended_time time, timezone text NOT NULL, offset_minutes integer,
  window_start timestamptz, window_end timestamptz, revision bigint NOT NULL CHECK(revision>0),
  PRIMARY KEY(owner_id,id), FOREIGN KEY(owner_id,enrollment_id) REFERENCES enrollment,
  UNIQUE(owner_id,enrollment_id,card_id,sequence),
@@ -56,7 +57,7 @@ CREATE TABLE observation (
  owner_id uuid REFERENCES account(id), id uuid, metric text NOT NULL,
  source text NOT NULL CHECK(source IN ('manual','os')), local_date date NOT NULL,
  coverage text NOT NULL CHECK(coverage IN ('full','partial','missing')),
- value numeric, scope_hash text NOT NULL,
+ value numeric, scope_hash text NOT NULL, revision bigint NOT NULL CHECK(revision>0),
  PRIMARY KEY(owner_id,id), CHECK((coverage='missing' AND value IS NULL) OR (coverage<>'missing' AND value IS NOT NULL))
 );
 CREATE TABLE check_in (
@@ -169,3 +170,6 @@ ALTER TABLE import_preview FORCE ROW LEVEL SECURITY;
 CREATE POLICY owner_scope ON import_preview USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
 -- Privileged auth lookup, deletion, background jobs and admin roles need separate
 -- narrowly scoped reviewed policies; do not grant unrestricted runtime bypass.
+
+-- Paused enrollment reserves the primary slot; stop it before starting another.
+-- Owner account lookup must use a separately reviewed authentication role.
