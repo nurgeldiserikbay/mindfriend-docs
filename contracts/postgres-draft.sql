@@ -56,8 +56,8 @@ CREATE TABLE task_occurrence (
 CREATE TABLE task_event (
  owner_id uuid, id uuid, occurrence_id uuid NOT NULL, operation_id uuid NOT NULL,
  event_type text NOT NULL CHECK(event_type IN ('in_progress','done','skipped','cancelled','rescheduled','corrected')),
- occurred_at timestamptz NOT NULL, payload jsonb NOT NULL DEFAULT '{}',
- PRIMARY KEY(owner_id,id), UNIQUE(owner_id,operation_id),
+ event_sequence bigint NOT NULL CHECK(event_sequence>0), occurred_at timestamptz NOT NULL, payload jsonb NOT NULL DEFAULT '{}',
+ PRIMARY KEY(owner_id,id), UNIQUE(owner_id,operation_id), UNIQUE(owner_id,occurrence_id,event_sequence),
  FOREIGN KEY(owner_id,occurrence_id) REFERENCES task_occurrence
 );
 CREATE TABLE observation (
@@ -126,7 +126,7 @@ CREATE TABLE refresh_token_history (
 );
 CREATE TABLE import_preview (
  owner_id uuid REFERENCES account(id), id uuid, workspace_id uuid NOT NULL,
- selection_hash bytea NOT NULL, expires_at timestamptz NOT NULL, consumed_at timestamptz,
+ selection_hash bytea NOT NULL, staged_ciphertext bytea NOT NULL, consent_revision bigint NOT NULL CHECK(consent_revision>0), cloud_revision bigint NOT NULL CHECK(cloud_revision>=0), expires_at timestamptz NOT NULL, consumed_at timestamptz,
  PRIMARY KEY(owner_id,id)
 );
 -- Example owner isolation. Runtime role must not own tables or have BYPASSRLS.
@@ -198,3 +198,15 @@ CREATE POLICY owner_scope ON export_job USING (owner_id = nullif(current_setting
 ALTER TABLE export_token ENABLE ROW LEVEL SECURITY;
 ALTER TABLE export_token FORCE ROW LEVEL SECURITY;
 CREATE POLICY owner_scope ON export_token USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
+
+-- Projection is updated atomically with event append; expiry remains derived.
+ALTER TABLE task_occurrence ADD COLUMN effective_status text NOT NULL DEFAULT 'planned' CHECK(effective_status IN ('planned','in_progress','done','skipped','cancelled'));
+ALTER TABLE task_occurrence ADD COLUMN last_event_sequence bigint NOT NULL DEFAULT 0 CHECK(last_event_sequence>=0);
+CREATE TABLE import_provenance (
+ owner_id uuid NOT NULL, preview_id uuid NOT NULL, category text NOT NULL, local_id uuid NOT NULL, server_id uuid NOT NULL,
+ PRIMARY KEY(owner_id,preview_id,category,local_id), FOREIGN KEY(owner_id,preview_id) REFERENCES import_preview(owner_id,id)
+);
+ALTER TABLE import_provenance ENABLE ROW LEVEL SECURITY;
+ALTER TABLE import_provenance FORCE ROW LEVEL SECURITY;
+CREATE POLICY owner_scope ON import_provenance USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
+-- Imported task snapshots must not be treated as verified events; provenance retained separately from staged payload.
