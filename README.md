@@ -74,3 +74,5 @@ All contracts remain drafts until validation and gate acceptance. No clinical or
 - [PostgreSQL grants](contracts/postgres-grants-draft.sql) and [negative privilege fixtures](contracts/postgres-grants-invariants.sql)
 
 - [51. Privileged functions specification](51-privileged-functions-spec.md)
+
+- [52. MVP metric registry](52-metric-registry.md)
