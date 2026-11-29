@@ -210,3 +210,21 @@ ALTER TABLE import_provenance ENABLE ROW LEVEL SECURITY;
 ALTER TABLE import_provenance FORCE ROW LEVEL SECURITY;
 CREATE POLICY owner_scope ON import_provenance USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
 -- Imported task snapshots must not be treated as verified events; provenance retained separately from staged payload.
+
+-- Background worker persistence; scoped worker functions must be reviewed before grants.
+ALTER TABLE export_job ADD COLUMN lease_id uuid, ADD COLUMN lease_until timestamptz, ADD COLUMN worker_id uuid;
+ALTER TABLE export_job ADD CONSTRAINT export_lease_consistency CHECK ((lease_id IS NULL AND lease_until IS NULL AND worker_id IS NULL) OR (lease_id IS NOT NULL AND lease_until IS NOT NULL AND worker_id IS NOT NULL));
+CREATE TABLE deletion_job (
+ id uuid PRIMARY KEY, owner_id uuid NOT NULL UNIQUE, status text NOT NULL CHECK(status IN ('pending','running','completed','failed')),
+ created_at timestamptz NOT NULL, completed_at timestamptz, lease_id uuid, lease_until timestamptz, worker_id uuid,
+ CHECK ((lease_id IS NULL AND lease_until IS NULL AND worker_id IS NULL) OR (lease_id IS NOT NULL AND lease_until IS NOT NULL AND worker_id IS NOT NULL)),
+ CHECK ((status='completed') = (completed_at IS NOT NULL))
+);
+-- No account FK: deletion evidence must survive account removal.
+CREATE TABLE deletion_ledger (
+ owner_id uuid PRIMARY KEY, requested_at timestamptz NOT NULL, live_purged_at timestamptz,
+ retain_until timestamptz NOT NULL CHECK(retain_until>requested_at)
+);
+CREATE INDEX deletion_claim ON deletion_job(status,lease_until,created_at);
+CREATE INDEX export_claim ON export_job(status,lease_until,created_at);
+-- No runtime grants to deletion tables. Restore replay and worker functions are privileged.
