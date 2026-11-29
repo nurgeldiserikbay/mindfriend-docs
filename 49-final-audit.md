@@ -26,3 +26,8 @@ Fetched current user OpenAPI 0.11.0-draft and admin 0.3.0-draft; parsed both JSO
 | Platform 5 | 14,25 | owner acceptance of fallback/spike plan |
 | Delivery 10 | 07,39,AGENTS, CI | run evidence and final reviewer acceptance |
 All gates remain draft under 19; accepted weighted score is 0/100, not a measure of authored content. Prior approximate 98% is not an acceptance score. Browser smoke test covers 45 navigation entries at two viewport widths, not full accessibility or visual quality. Worker persistence added, traceability IDs checked, metric registry and validation fixtures added; executable privileged functions and complete CI results remain unverified. To close acceptance record exact commit, run URL, job conclusions, reviewer and unresolved exceptions. Do not repeat draft percentages as verified readiness.
+
+## Latest contract checkpoint
+- contracts/openapi.json 0.12.0-draft: 30 operations, 49 schemas, 314 references; structural errors 0; blob 46d18395bb347ac2188d7e05230eab75feb47224.
+- contracts/admin-openapi.json 0.3.0-draft: 28 operations, 26 schemas, 268 references; structural errors 0; blob 12d9e025dc803d8abb7d79f442c46c21f0fddd12.
+Snapshot staging, owner feed serialization and retention floor, scoped feed locking and deletion race requirements added (46,50). SQLite snapshot fixtures and PostgreSQL goal/grant fixtures added; execution unconfirmed. Remaining implementation boundaries: account initialization of feed state, privileged retention/purge functions, server snapshot persistence, transaction tests. No gate promoted solely on structural checks.
