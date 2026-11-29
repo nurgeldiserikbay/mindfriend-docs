@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "MindFriend API draft",
-    "version": "0.12.0-draft",
+    "version": "0.13.0-draft",
     "description": "Contract baseline; response domain schemas and authentication lifecycle require further specification."
   },
   "servers": [
@@ -2223,6 +2223,25 @@
               }
             }
           },
+          "202": {
+            "description": "Verified new identity; explicit cloud enrollment required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "data"
+                  ],
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PendingEnrollment"
+                    }
+                  }
+                }
+              }
+            }
+          },
           "400": {
             "description": "Request failed",
             "content": {
@@ -3843,6 +3862,136 @@
         },
         "description": "Owner/device/consent-bound consistent snapshot; opaque expiring page token; consent revocation invalidates snapshot; client applies only complete snapshot."
       }
+    },
+    "/auth/enroll": {
+      "post": {
+        "operationId": "acceptCloudEnrollment",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/TokenView"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrollmentAccept"
+              }
+            }
+          }
+        },
+        "description": "Atomically consume verified pending credential, accept current terms, create account/device/feed state and session. No optional consent granted."
+      }
     }
   },
   "components": {
@@ -4693,6 +4842,10 @@
           "absoluteExpiresAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
           }
         },
         "required": [
@@ -4701,7 +4854,8 @@
           "expiresIn",
           "sessionId",
           "idleExpiresAt",
-          "absoluteExpiresAt"
+          "absoluteExpiresAt",
+          "accountId"
         ],
         "additionalProperties": false
       },
@@ -6244,6 +6398,54 @@
           "expectedVersion": {
             "type": "integer",
             "minimum": 0
+          }
+        }
+      },
+      "PendingEnrollment": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "enrollmentCredential",
+          "expiresAt",
+          "termsVersion"
+        ],
+        "properties": {
+          "enrollmentCredential": {
+            "type": "string",
+            "minLength": 32
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "termsVersion": {
+            "type": "string"
+          }
+        }
+      },
+      "EnrollmentAccept": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "enrollmentCredential",
+          "deviceId",
+          "termsVersion",
+          "accepted"
+        ],
+        "properties": {
+          "enrollmentCredential": {
+            "type": "string",
+            "minLength": 32
+          },
+          "deviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "termsVersion": {
+            "type": "string"
+          },
+          "accepted": {
+            "const": true
           }
         }
       }
