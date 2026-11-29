@@ -42,3 +42,6 @@ All 16 requirements now have explicit scenario references. This is traceability 
 
 ## Reference audit 2026-11-29
 All original explicit scenario IDs and inclusive ranges above were located in the eleven source specifications (23,25,26,28,30,37,44,45,46,47,48). This establishes existence only. FR-13 still needs dedicated AI evaluation cases; FR-16 authentication cases do not substitute for content lifecycle tests. FR-03 baseline-zero/coverage cases primarily verify analytics, so observation validation needs separate fixtures. FR-06 completion metrics do not substitute for transition tests. No functional execution evidence.
+
+## Semantic gap remediation
+FR-03: OBS-01–10 (23) covers input validation; metric registry remains pending. FR-06: IT11–18 (38) covers duplicate/stale/invalid transitions, rescheduling, late completion, correction, rollback and notifications. FR-13: AI-01–12 (13) dedicated safety evaluation. FR-16: ADM01–04, ADM10–12 (29) content review, publication, rollback, expiry and revocation. All references inspected or added in this revision; execution and independent review pending.
