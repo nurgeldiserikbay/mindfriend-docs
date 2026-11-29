@@ -26,16 +26,19 @@ All mappings provisional; exact test IDs and evidence links required before acce
 | FR-03 | ENG-09,ENG-10,ENG-18 | specified only |
 | FR-04 | ENG-03,PER-06,PER-07 | specified only |
 | FR-05 | ENG-01,ENG-02,ENG-04,ENG-05,ENG-06,ENG-15,ENG-16,PER-08,SYNC-15,SYNC-16 | specified only |
-| FR-06 | ENG-07,ENG-08,ENG-17,PER-09 | specified only |
+| FR-06 | ENG-07,ENG-08,ENG-17,PER-09,L02,L03 | specified only |
 | FR-09 | S05,S07,L08,SYNC-10,PER-14 | specified only |
 | FR-10 | ENG-07,ENG-08,ENG-09,ENG-10 | specified only |
 | FR-11 | ENG-11,ENG-12,PER-02,PER-03,PER-05,PER-10,PER-13 | specified only |
 | FR-12 | HOLD-01 through HOLD-08,PER-04,L11,L12 | specified only |
-| FR-13 | PER-11,HOLD-08 | specified only; AI evaluation still required |
+| FR-13 | PER-11,PER-12,HOLD-08 | specified only; AI evaluation still required |
 | FR-14 | ENG-03,ENG-06,PER-07 | specified only |
 | FR-15 | S04,S09,L15,PRIV-07,PRIV-09,PRIV-12 | specified only |
-| FR-16 | AA01 through AA15,AF-01 through AF-15,PRIV-10,PRIV-11 | specified only |
+| FR-16 | AA01 through AA15,AF-01 through AF-15,PRIV-10,PRIV-11; content lifecycle scenarios required | specified only |
 | FR-02 | UX01,UX02,UX03,UX11,UX12,UX14 | specified only |
 | FR-07 | UX04,UX18,ENG-14,PER-06; individual review records P01-T01 through P05-T12 (60 cards) | specified only; card reviews pending |
 | FR-08 | R01 through R16,UX07,UX08,L12 | specified only; device/store validation pending |
 All 16 requirements now have explicit scenario references. This is traceability coverage, not proof of complete test coverage or passing tests. No test marked passed without run evidence.
+
+## Reference audit 2026-11-29
+All original explicit scenario IDs and inclusive ranges above were located in the eleven source specifications (23,25,26,28,30,37,44,45,46,47,48). This establishes existence only. FR-13 still needs dedicated AI evaluation cases; FR-16 authentication cases do not substitute for content lifecycle tests. FR-03 baseline-zero/coverage cases primarily verify analytics, so observation validation needs separate fixtures. FR-06 completion metrics do not substitute for transition tests. No functional execution evidence.
