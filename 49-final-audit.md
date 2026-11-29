@@ -10,3 +10,6 @@ Remaining blockers: semantic traceability verification, SQL privileges and worke
 
 ## Subsequent remediation
 Offline task and hold queue DDL added; retention defaults in 50; conservative grants and ten negative fixtures added to CI; privileged interfaces and lease rules in 51. These changes address specification gaps, not execution evidence. Remaining: executable scoped functions, job persistence, full CI, semantic traceability, browser validation and owner/external approvals.
+
+## Structural recheck — 2026-11-29
+Fetched current user OpenAPI 0.11.0-draft and admin 0.3.0-draft; parsed both JSON documents, resolved 582 internal reference occurrences, checked uniqueness of 58 operation IDs within their respective contracts and required path parameter declarations. User: 30 operations, 49 schemas, 314 refs; admin: 28 operations, 26 schemas, 268 refs. No errors in these checks. Full OpenAPI validator, SQL execution and browser checks remain unconfirmed. Eight SQLite observation fixtures are now in CI; no CI pass inferred from their presence.
