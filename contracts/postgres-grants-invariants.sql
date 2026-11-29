@@ -18,5 +18,5 @@ BEGIN
  IF has_table_privilege('mf_user_runtime','pending_enrollment','SELECT') THEN RAISE EXCEPTION 'pending credential exposed'; END IF;
  IF has_table_privilege('mf_user_runtime','terms_acceptance','INSERT') THEN RAISE EXCEPTION 'unscoped terms acceptance'; END IF;
  IF has_table_privilege('mf_user_runtime','terms_acceptance','UPDATE') THEN RAISE EXCEPTION 'terms history mutable'; END IF;
-END $;
+END $$;
 ROLLBACK;
