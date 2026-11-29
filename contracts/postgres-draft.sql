@@ -204,7 +204,8 @@ ALTER TABLE task_occurrence ADD COLUMN effective_status text NOT NULL DEFAULT 'p
 ALTER TABLE task_occurrence ADD COLUMN last_event_sequence bigint NOT NULL DEFAULT 0 CHECK(last_event_sequence>=0);
 CREATE TABLE import_provenance (
  owner_id uuid NOT NULL, preview_id uuid NOT NULL, category text NOT NULL, local_id uuid NOT NULL, server_id uuid NOT NULL,
- PRIMARY KEY(owner_id,preview_id,category,local_id), FOREIGN KEY(owner_id,preview_id) REFERENCES import_preview(owner_id,id)
+ PRIMARY KEY(owner_id,preview_id,category,local_id), FOREIGN KEY(owner_id) REFERENCES account(id)
+ -- preview_id is a historical correlation identifier, not a live staging FK.
 );
 ALTER TABLE import_provenance ENABLE ROW LEVEL SECURITY;
 ALTER TABLE import_provenance FORCE ROW LEVEL SECURITY;
