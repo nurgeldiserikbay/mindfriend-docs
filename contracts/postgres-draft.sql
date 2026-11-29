@@ -123,6 +123,7 @@ CREATE TABLE auth_challenge (
 CREATE TABLE refresh_token_history (
  digest bytea PRIMARY KEY, owner_id uuid NOT NULL, session_id uuid NOT NULL,
  issued_at timestamptz NOT NULL, consumed_at timestamptz, revoked_at timestamptz,
+ UNIQUE(owner_id,session_id,digest),
  FOREIGN KEY(owner_id,session_id) REFERENCES auth_session
 );
 CREATE TABLE import_preview (
@@ -288,11 +289,12 @@ CREATE POLICY owner_scope ON terms_acceptance USING (owner_id = nullif(current_s
 -- Optional encrypted exact-retry result; never grant direct runtime access.
 CREATE TABLE refresh_retry (
  owner_id uuid NOT NULL, session_id uuid NOT NULL, operation_key_digest bytea NOT NULL,
- request_digest bytea NOT NULL, consumed_digest bytea NOT NULL UNIQUE REFERENCES refresh_token_history(digest),
+ request_digest bytea NOT NULL, consumed_digest bytea NOT NULL UNIQUE,
  result_refresh_digest bytea NOT NULL, result_ciphertext bytea NOT NULL, key_version integer NOT NULL CHECK(key_version>0),
  created_at timestamptz NOT NULL, expires_at timestamptz NOT NULL,
  CHECK(expires_at>created_at AND expires_at<=created_at+interval '30 seconds'),
- PRIMARY KEY(owner_id,session_id,operation_key_digest), FOREIGN KEY(owner_id,session_id) REFERENCES auth_session ON DELETE CASCADE
+ PRIMARY KEY(owner_id,session_id,operation_key_digest), FOREIGN KEY(owner_id,session_id) REFERENCES auth_session ON DELETE CASCADE,
+ FOREIGN KEY(owner_id,session_id,consumed_digest) REFERENCES refresh_token_history(owner_id,session_id,digest) ON DELETE CASCADE
 );
 ALTER TABLE refresh_retry ENABLE ROW LEVEL SECURITY;
 ALTER TABLE refresh_retry FORCE ROW LEVEL SECURITY;
