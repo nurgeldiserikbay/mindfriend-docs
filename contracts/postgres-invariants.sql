@@ -87,3 +87,31 @@ BEGIN
  END LOOP;
 END $obs$;
 ROLLBACK;
+
+-- Refresh retry storage constraints, not execution of rotation functions.
+BEGIN;
+INSERT INTO account(id,email,status) VALUES ('00000000-0000-0000-0000-000000000001','a@example.invalid','active');
+INSERT INTO device(owner_id,id) VALUES ('00000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001');
+DO $retry$
+DECLARE o uuid := '00000000-0000-0000-0000-000000000001'; d uuid := '10000000-0000-0000-0000-000000000001'; s uuid := gen_random_uuid(); t uuid := gen_random_uuid(); n timestamptz := now();
+BEGIN
+ INSERT INTO auth_session(owner_id,id,device_id,refresh_digest,issued_at,recent_auth_at,idle_expires_at,absolute_expires_at)
+ VALUES(o,s,d,decode('01','hex'),n,n,n+interval '1 day',n+interval '2 days'),(o,t,d,decode('02','hex'),n,n,n+interval '1 day',n+interval '2 days');
+ INSERT INTO refresh_token_history(digest,owner_id,session_id,issued_at,consumed_at) VALUES(decode('03','hex'),o,s,n,n);
+ BEGIN
+ INSERT INTO refresh_retry VALUES(o,t,decode('04','hex'),decode('05','hex'),decode('03','hex'),decode('02','hex'),decode('06','hex'),1,n,n+interval '30 seconds');
+ RAISE EXCEPTION 'cross-session retry accepted';
+ EXCEPTION WHEN foreign_key_violation THEN NULL; END;
+ BEGIN
+ INSERT INTO refresh_retry VALUES(o,s,decode('04','hex'),decode('05','hex'),decode('03','hex'),decode('01','hex'),decode('06','hex'),1,n,n+interval '31 seconds');
+ RAISE EXCEPTION 'excessive retry lifetime accepted';
+ EXCEPTION WHEN check_violation THEN NULL; END;
+ BEGIN
+ UPDATE auth_session SET recent_auth_at=n+interval '2 days' WHERE owner_id=o AND id=s;
+ RAISE EXCEPTION 'invalid recent auth timestamp accepted';
+ EXCEPTION WHEN check_violation THEN NULL; END;
+ INSERT INTO refresh_retry VALUES(o,s,decode('04','hex'),decode('05','hex'),decode('03','hex'),decode('01','hex'),decode('06','hex'),1,n,n+interval '30 seconds');
+ DELETE FROM refresh_token_history WHERE digest=decode('03','hex');
+ IF EXISTS(SELECT 1 FROM refresh_retry WHERE owner_id=o AND session_id=s) THEN RAISE EXCEPTION 'retry cascade failed'; END IF;
+END $retry$;
+ROLLBACK;
