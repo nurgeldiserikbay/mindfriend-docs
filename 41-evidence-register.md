@@ -12,10 +12,10 @@ Reviewed 2026-11-29. This is a targeted guideline check, not a systematic review
 | M05 behavioral activation | E03 | Clinical guided intervention; everyday activity planning only, no depression treatment claim. |
 | M06 ACT | E04, E05 | Supports related stress coping skills, not validation of full ACT or this app. |
 | M07 CBT | E03 | Guided clinical self-help includes CBT; app reflection prompts are not equivalent. |
-| M08 urge surfing | pending | Review transfer from clinical contexts; no withdrawal management. |
+| M08 urge surfing | E07 | Clinical teaching resource; brief voluntary noticing of ordinary digital urges only, transfer unvalidated. |
 | M09 problem solving | E03 | Structured clinical problem solving supports a candidate approach; nonclinical transfer indirect. |
 | M10 relapse prevention | E01 rec 7,10 | Supports coping plans and maintenance; avoid clinical recovery claims. |
-| M11 motivational interviewing | pending | Do not label scripted prompts as professional MI. |
+| M11 motivational interviewing | E08 | Autonomy and nonjudgmental reflection principles only; scripted prompts are not MI therapy. |
 | M12 sleep hygiene | E06 | General sleep habits only; guideline advises against standalone sleep hygiene for chronic insomnia. |
 ## Product implications
 User-selected goals, optional tracking, manageable adjustments, individual tailoring and maintenance plans are reasonable design elements. Offer optional follow-up over a year without engagement pressure; validate remote delivery separately. Do not claim dopamine reset, cure, or clinical benefit. No card gains publication approval merely by association with a guideline. Review all 60 exact cards, translations, sources, licensing, adverse effects and stopping criteria individually.
@@ -27,4 +27,9 @@ Record source version, population, intervention, comparator, outcomes, limitatio
 - E04 WHO Doing What Matters in Times of Stress (2020): https://www.who.int/publications/i/item/9789240003927 . Stress coping self-help; candidate grounding and distancing skills, require card-level review and license check.
 - E05 WHO Psychological self-help interventions (2026): https://www.who.int/publications/i/item/9789240120785 . Implementation guidance for named WHO interventions; evidence does not transfer automatically to independently authored cards.
 - E06 VA/DoD chronic insomnia/OSA guideline (2025), recommendations 5–7: https://www.healthquality.va.gov/HEALTHQUALITY/guidelines/CD/insomnia/index.asp . Exclude sleep restriction protocols and insomnia treatment from MVP.
-M08 and M11 still lack method-specific source review. All 60 cards remain unpublished drafts. Stop any exercise that increases distress; offer a neutral alternative or appropriate professional support. No exposure, trauma processing, medication changes or substance withdrawal advice. Prior E01/E02 source claims should be independently rechecked.
+M08 and M11 now have candidate method-specific sources E07/E08. All 60 cards remain unpublished drafts. Stop any exercise that increases distress; offer a neutral alternative or appropriate professional support. No exposure, trauma processing, medication changes or substance withdrawal advice. Prior E01/E02 source claims should be independently rechecked.
+
+## E07–E08 verified source excerpts, 2026-11-29
+- E07 US Department of Veterans Affairs MIRECC, Urge Surfing: https://www.mirecc.va.gov/visn5/EBT/CBT-SUD/Urge-Surfing.asp . Describes observing a craving without requiring it to disappear. Clinical context, not efficacy evidence for digital habits. Do not induce cravings, promise a duration or delay medical care; stop if distress increases.
+- E08 SAMHSA TIP 35 (October 2019), chapters 2–3: https://library.samhsa.gov/sites/default/files/tip-35-pep19-02-01-003.pdf . Supports autonomy, permission and nonjudgmental reflection in counseling. Use only general design principles; no automated MI fidelity or treatment claims.
+All 12 methods now have candidate references; earlier source entries need independent verification. No clinical approval or systematic evidence grading has been completed.
