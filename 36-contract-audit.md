@@ -7,14 +7,14 @@ Status: partial review, not release approval. Reviewed 26-storage-contract, 28-l
 | C03 | SQLite workspace schema_version missing | corrected in DDL |
 | C04 | Local restriction revision missing | corrected in DDL |
 | C05 | Paused enrollment could coexist with another primary | proposed reserve slot in both DDLs; owner approval and engine/API alignment pending |
-| C06 | API sync permits fewer entities than outbox | open: align goal, journal consent and import payload; never upload without consent |
-| C07 | Sync remote payload not discriminated by entity/tombstone | open: typed union and negative fixtures |
-| C08 | Account export job lacks retrieval endpoint | open: authenticated status and short-lived download |
+| C06 | API sync permits fewer entities than outbox | partial: goal and encrypted journal added to API; import and outbox mapping pending |
+| C07 | Sync remote payload not discriminated by entity/tombstone | corrected in API: discriminated entity/tombstone union; negative fixtures pending |
+| C08 | Account export job lacks retrieval endpoint | partial: status and token issuance defined; token redemption endpoint and storage pending |
 | C09 | Content card FK missing | open: immutable versioned card identity |
 | C10 | Auth session lacks idle/absolute distinction | open: align 27 and token rotation |
 | C11 | Admin storage and MFA lifecycle incomplete | open: separate identity and approvals |
 | C12 | SQL role grants and privileged RLS paths incomplete | open: test under actual runtime roles |
-| C13 | API expectedVersion vs response revision | open: define explicit mapping |
+| C13 | API expectedVersion vs response revision | corrected in API: expectedVersion equals current revision; tests pending |
 | C14 | Import preview has no selected payload transfer | open: define bounded staged import |
 | C15 | Task event projection not formalized in DDL | open: deterministic fold and transaction tests |
 ## Closure
