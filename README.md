@@ -76,3 +76,5 @@ All contracts remain drafts until validation and gate acceptance. No clinical or
 - [51. Privileged functions specification](51-privileged-functions-spec.md)
 
 - [52. MVP metric registry](52-metric-registry.md)
+
+- [53. Recovery verification](53-recovery-verification.md)
