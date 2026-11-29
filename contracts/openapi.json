@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "MindFriend API draft",
-    "version": "0.10.0-draft",
+    "version": "0.11.0-draft",
     "description": "Contract baseline; response domain schemas and authentication lifecycle require further specification."
   },
   "servers": [
@@ -924,11 +924,12 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Observation"
+                "$ref": "#/components/schemas/ObservationWrite"
               }
             }
           }
-        }
+        },
+        "description": "Create with expectedVersion 0; correction requires current revision. Deduplicate before revision check; identity fields immutable."
       }
     },
     "/check-ins": {
@@ -1051,11 +1052,12 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CheckIn"
+                "$ref": "#/components/schemas/CheckInWrite"
               }
             }
           }
-        }
+        },
+        "description": "Create with expectedVersion 0; correction requires current revision. Deduplicate before revision check; identity fields immutable."
       }
     },
     "/reviews": {
@@ -4050,11 +4052,18 @@
           "source",
           "coverageState",
           "scopeHash",
-          "value"
+          "value",
+          "timezone"
         ],
         "properties": {
           "metric": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "screen_minutes",
+              "tasks_started",
+              "focus_intervals",
+              "routine_events"
+            ]
           },
           "date": {
             "type": "string",
@@ -4079,12 +4088,19 @@
             "type": [
               "number",
               "null"
-            ]
+            ],
+            "minimum": 0
           },
           "scopeHash": {
             "type": "string",
             "minLength": 1,
             "maxLength": 128
+          },
+          "timezone": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "IANA timezone at observation date; server validates actual day length."
           }
         },
         "allOf": [
@@ -4110,6 +4126,33 @@
                 }
               }
             }
+          },
+          {
+            "if": {
+              "properties": {
+                "metric": {
+                  "enum": [
+                    "tasks_started",
+                    "focus_intervals",
+                    "routine_events"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "source": {
+                  "const": "manual"
+                },
+                "value": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "maximum": 1000
+                }
+              }
+            }
           }
         ]
       },
@@ -4119,7 +4162,8 @@
         "required": [
           "date",
           "measure",
-          "value"
+          "value",
+          "timezone"
         ],
         "properties": {
           "date": {
@@ -4127,10 +4171,26 @@
             "format": "date"
           },
           "measure": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "perceived_control",
+              "perceived_difficulty",
+              "perceived_fatigue",
+              "perceived_rest",
+              "perceived_tension",
+              "perceived_functioning"
+            ]
           },
           "value": {
-            "type": "number"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4
+          },
+          "timezone": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "IANA timezone at observation date; server validates actual day length."
           }
         }
       },
@@ -5607,20 +5667,54 @@
         "type": "object",
         "properties": {
           "metric": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "screen_minutes",
+              "tasks_started",
+              "focus_intervals",
+              "routine_events"
+            ]
           },
           "target": {
             "type": [
               "number",
               "null"
-            ]
+            ],
+            "minimum": 0,
+            "maximum": 1440
           }
         },
         "required": [
           "metric",
           "target"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "metric": {
+                  "enum": [
+                    "tasks_started",
+                    "focus_intervals",
+                    "routine_events"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "target": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "maximum": 1000
+                }
+              }
+            }
+          }
+        ]
       },
       "JournalSync": {
         "type": "object",
@@ -5967,6 +6061,177 @@
             "items": {
               "$ref": "#/components/schemas/SyncRemoteChange"
             }
+          }
+        }
+      },
+      "ObservationWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metric",
+          "date",
+          "source",
+          "coverageState",
+          "scopeHash",
+          "value",
+          "timezone",
+          "entityId",
+          "expectedVersion"
+        ],
+        "properties": {
+          "metric": {
+            "type": "string",
+            "enum": [
+              "screen_minutes",
+              "tasks_started",
+              "focus_intervals",
+              "routine_events"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "os"
+            ]
+          },
+          "coverageState": {
+            "type": "string",
+            "enum": [
+              "full",
+              "partial",
+              "missing"
+            ]
+          },
+          "value": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "scopeHash": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "timezone": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "IANA timezone at observation date; server validates actual day length."
+          },
+          "entityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "coverageState": {
+                  "const": "missing"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "value": {
+                  "type": "null"
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "value": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "metric": {
+                  "enum": [
+                    "tasks_started",
+                    "focus_intervals",
+                    "routine_events"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "source": {
+                  "const": "manual"
+                },
+                "value": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "maximum": 1000
+                }
+              }
+            }
+          }
+        ]
+      },
+      "CheckInWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "date",
+          "measure",
+          "value",
+          "timezone",
+          "entityId",
+          "expectedVersion"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "measure": {
+            "type": "string",
+            "enum": [
+              "perceived_control",
+              "perceived_difficulty",
+              "perceived_fatigue",
+              "perceived_rest",
+              "perceived_tension",
+              "perceived_functioning"
+            ]
+          },
+          "value": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 4
+          },
+          "timezone": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "description": "IANA timezone at observation date; server validates actual day length."
+          },
+          "entityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 0
           }
         }
       }
