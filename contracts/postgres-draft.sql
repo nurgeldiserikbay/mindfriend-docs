@@ -102,3 +102,70 @@ CREATE TABLE auth_session (
 -- Pending: OTP challenge storage, session rotation history, pending enrollment,
 -- card-version FK, RLS roles/policies, tombstone retention, local SQLite counterpart,
 -- transaction-level transition checks and executable migration validation.
+
+
+-- Authentication extension; all digests keyed, no raw OTP or refresh tokens.
+CREATE TABLE auth_challenge (
+ id uuid PRIMARY KEY, email_digest bytea NOT NULL, device_id uuid NOT NULL,
+ code_digest bytea NOT NULL, attempts integer NOT NULL DEFAULT 0 CHECK(attempts BETWEEN 0 AND 5),
+ expires_at timestamptz NOT NULL, consumed_at timestamptz
+);
+CREATE TABLE refresh_token_history (
+ digest bytea PRIMARY KEY, owner_id uuid NOT NULL, session_id uuid NOT NULL,
+ issued_at timestamptz NOT NULL, consumed_at timestamptz, revoked_at timestamptz,
+ FOREIGN KEY(owner_id,session_id) REFERENCES auth_session
+);
+CREATE TABLE import_preview (
+ owner_id uuid REFERENCES account(id), id uuid, workspace_id uuid NOT NULL,
+ selection_hash bytea NOT NULL, expires_at timestamptz NOT NULL, consumed_at timestamptz,
+ PRIMARY KEY(owner_id,id)
+);
+-- Example owner isolation. Runtime role must not own tables or have BYPASSRLS.
+-- Set app.owner_id using transaction-local trusted server context, never client input.
+ALTER TABLE device ENABLE ROW LEVEL SECURITY;
+ALTER TABLE device FORCE ROW LEVEL SECURITY;
+CREATE POLICY owner_scope ON device USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
+ALTER TABLE consent ENABLE ROW LEVEL SECURITY;
+ALTER TABLE consent FORCE ROW LEVEL SECURITY;
+CREATE POLICY owner_scope ON consent USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
+ALTER TABLE goal ENABLE ROW LEVEL SECURITY;
+ALTER TABLE goal FORCE ROW LEVEL SECURITY;
+CREATE POLICY owner_scope ON goal USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
+ALTER TABLE enrollment ENABLE ROW LEVEL SECURITY;
+ALTER TABLE enrollment FORCE ROW LEVEL SECURITY;
+CREATE POLICY owner_scope ON enrollment USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
+ALTER TABLE task_occurrence ENABLE ROW LEVEL SECURITY;
+ALTER TABLE task_occurrence FORCE ROW LEVEL SECURITY;
+CREATE POLICY owner_scope ON task_occurrence USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
+ALTER TABLE task_event ENABLE ROW LEVEL SECURITY;
+ALTER TABLE task_event FORCE ROW LEVEL SECURITY;
+CREATE POLICY owner_scope ON task_event USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
+ALTER TABLE observation ENABLE ROW LEVEL SECURITY;
+ALTER TABLE observation FORCE ROW LEVEL SECURITY;
+CREATE POLICY owner_scope ON observation USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
+ALTER TABLE check_in ENABLE ROW LEVEL SECURITY;
+ALTER TABLE check_in FORCE ROW LEVEL SECURITY;
+CREATE POLICY owner_scope ON check_in USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
+ALTER TABLE journal_entry ENABLE ROW LEVEL SECURITY;
+ALTER TABLE journal_entry FORCE ROW LEVEL SECURITY;
+CREATE POLICY owner_scope ON journal_entry USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
+ALTER TABLE adaptation_proposal ENABLE ROW LEVEL SECURITY;
+ALTER TABLE adaptation_proposal FORCE ROW LEVEL SECURITY;
+CREATE POLICY owner_scope ON adaptation_proposal USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
+ALTER TABLE sync_change ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sync_change FORCE ROW LEVEL SECURITY;
+CREATE POLICY owner_scope ON sync_change USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
+ALTER TABLE idempotency ENABLE ROW LEVEL SECURITY;
+ALTER TABLE idempotency FORCE ROW LEVEL SECURITY;
+CREATE POLICY owner_scope ON idempotency USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
+ALTER TABLE auth_session ENABLE ROW LEVEL SECURITY;
+ALTER TABLE auth_session FORCE ROW LEVEL SECURITY;
+CREATE POLICY owner_scope ON auth_session USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
+ALTER TABLE refresh_token_history ENABLE ROW LEVEL SECURITY;
+ALTER TABLE refresh_token_history FORCE ROW LEVEL SECURITY;
+CREATE POLICY owner_scope ON refresh_token_history USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
+ALTER TABLE import_preview ENABLE ROW LEVEL SECURITY;
+ALTER TABLE import_preview FORCE ROW LEVEL SECURITY;
+CREATE POLICY owner_scope ON import_preview USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
+-- Privileged auth lookup, deletion, background jobs and admin roles need separate
+-- narrowly scoped reviewed policies; do not grant unrestricted runtime bypass.
