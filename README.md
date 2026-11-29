@@ -63,3 +63,8 @@ All contracts remain drafts until validation and gate acceptance. No clinical or
 - [42. Card review protocol](42-card-review-protocol.md)
 - [43. Card evidence matrix](43-card-evidence-matrix.md)
 - [44. Personalization contract](44-personalization-contract.md)
+
+- [45. Safety hold](45-safety-hold-contract.md)
+- [46. Sync reconciliation](46-sync-reconciliation.md)
+- [47. Privileged access](47-privileged-access-contract.md)
+- [48. Admin factor lifecycle](48-admin-factor-lifecycle.md)
