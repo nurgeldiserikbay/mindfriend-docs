@@ -68,6 +68,22 @@ try:
             actual = False
         assert actual == expected, f"goal fixture {i}: {actual} != {expected}"
     print("SQLite goal fixtures PASS", len(goals))
+    db.execute("INSERT INTO snapshot_stage(snapshot_id,account_id,device_id,consent_revision,snapshot_cursor,next_page_token,expires_at) VALUES('s','a','d',1,'c','next',100)")
+    db.execute("INSERT INTO snapshot_stage_item VALUES('s','goal','g',1,0,'{}')")
+    for sql in [
+        "UPDATE snapshot_stage SET complete=1 WHERE snapshot_id='s'",
+        "INSERT INTO snapshot_stage_item VALUES('s','goal','bad',1,1,'{}')",
+        "INSERT INTO snapshot_stage_item VALUES('missing','goal','g',1,0,'{}')",
+    ]:
+        try:
+            db.execute(sql)
+        except sqlite3.IntegrityError:
+            continue
+        raise AssertionError("snapshot constraint accepted invalid state: " + sql)
+    db.execute("UPDATE snapshot_stage SET complete=1,next_page_token=NULL WHERE snapshot_id='s'")
+    db.execute("DELETE FROM snapshot_stage WHERE snapshot_id='s'")
+    assert db.execute("SELECT count(*) FROM snapshot_stage_item").fetchone()[0] == 0
+    print("SQLite snapshot fixtures PASS", 5)
 except Exception as exc:
     errors.append(f"SQLite: {exc}")
 for error in errors:
