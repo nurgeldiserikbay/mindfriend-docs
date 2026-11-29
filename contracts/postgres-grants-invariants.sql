@@ -1,6 +1,6 @@
 -- Run after postgres-grants-draft.sql as test database administrator.
 BEGIN;
-DO $$
+DO $checks$
 BEGIN
  IF has_table_privilege('mf_user_runtime','journal_entry','DELETE') THEN RAISE EXCEPTION 'runtime delete granted'; END IF;
  IF has_table_privilege('mf_user_runtime','auth_session','SELECT') THEN RAISE EXCEPTION 'runtime session read granted'; END IF;
@@ -19,5 +19,5 @@ BEGIN
  IF has_table_privilege('mf_user_runtime','terms_acceptance','INSERT') THEN RAISE EXCEPTION 'unscoped terms acceptance'; END IF;
  IF has_table_privilege('mf_user_runtime','terms_acceptance','UPDATE') THEN RAISE EXCEPTION 'terms history mutable'; END IF;
  IF has_table_privilege('mf_user_runtime','sync_snapshot_item','SELECT') THEN RAISE EXCEPTION 'unscoped snapshot read'; END IF;
-END $;
+END $checks$;
 ROLLBACK;
