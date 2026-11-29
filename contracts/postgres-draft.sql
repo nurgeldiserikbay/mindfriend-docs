@@ -26,8 +26,8 @@ CREATE TABLE program_card (
  FOREIGN KEY(program_id,version,locale) REFERENCES program_version
 );
 CREATE TABLE goal (
- owner_id uuid REFERENCES account(id), id uuid, metric text NOT NULL,
- target numeric, revision bigint NOT NULL CHECK(revision>0), deleted_at timestamptz,
+ owner_id uuid REFERENCES account(id), id uuid, metric text NOT NULL CHECK(metric IN ('screen_minutes','tasks_started','focus_intervals','routine_events')),
+ target numeric CHECK(target IS NULL OR (target>=0 AND ((metric='screen_minutes' AND target<=1440) OR (metric<>'screen_minutes' AND target<=1000 AND target=trunc(target))))), revision bigint NOT NULL CHECK(revision>0), deleted_at timestamptz,
  PRIMARY KEY(owner_id,id)
 );
 CREATE TABLE enrollment (
