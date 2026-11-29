@@ -34,7 +34,7 @@ CREATE TABLE enrollment (
  owner_id uuid REFERENCES account(id), id uuid,
  program_id text NOT NULL, version text NOT NULL, locale text NOT NULL,
  state text NOT NULL CHECK(state IN ('draft','baseline','active','maintenance','paused','completed','stopped')),
- safety_hold boolean NOT NULL DEFAULT false, timezone text NOT NULL,
+ safety_hold boolean NOT NULL DEFAULT false, hold_epoch bigint NOT NULL DEFAULT 0 CHECK(hold_epoch>=0), timezone text NOT NULL,
  revision bigint NOT NULL CHECK(revision>0),
  PRIMARY KEY(owner_id,id), UNIQUE(owner_id,id,program_id,version,locale),
  FOREIGN KEY(program_id,version,locale) REFERENCES program_version
