@@ -103,7 +103,8 @@ CREATE TABLE audit_event (
 );
 CREATE TABLE auth_session (
  owner_id uuid, id uuid, device_id uuid NOT NULL, refresh_digest bytea NOT NULL UNIQUE,
- issued_at timestamptz NOT NULL, idle_expires_at timestamptz NOT NULL, absolute_expires_at timestamptz NOT NULL, revoked_at timestamptz,
+ issued_at timestamptz NOT NULL, recent_auth_at timestamptz NOT NULL, idle_expires_at timestamptz NOT NULL, absolute_expires_at timestamptz NOT NULL, revoked_at timestamptz,
+ CHECK(recent_auth_at>=issued_at AND recent_auth_at<absolute_expires_at),
  CHECK(issued_at < idle_expires_at AND idle_expires_at <= absolute_expires_at),
  PRIMARY KEY(owner_id,id), FOREIGN KEY(owner_id,device_id) REFERENCES device
 );
@@ -283,3 +284,16 @@ ALTER TABLE terms_acceptance ENABLE ROW LEVEL SECURITY;
 ALTER TABLE terms_acceptance FORCE ROW LEVEL SECURITY;
 CREATE POLICY owner_scope ON terms_acceptance USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
 -- No runtime grants on pending credentials or terms mutation; scoped auth transaction required.
+
+-- Optional encrypted exact-retry result; never grant direct runtime access.
+CREATE TABLE refresh_retry (
+ owner_id uuid NOT NULL, session_id uuid NOT NULL, operation_key_digest bytea NOT NULL,
+ request_digest bytea NOT NULL, consumed_digest bytea NOT NULL UNIQUE REFERENCES refresh_token_history(digest),
+ result_refresh_digest bytea NOT NULL, result_ciphertext bytea NOT NULL, key_version integer NOT NULL CHECK(key_version>0),
+ created_at timestamptz NOT NULL, expires_at timestamptz NOT NULL,
+ CHECK(expires_at>created_at AND expires_at<=created_at+interval '30 seconds'),
+ PRIMARY KEY(owner_id,session_id,operation_key_digest), FOREIGN KEY(owner_id,session_id) REFERENCES auth_session ON DELETE CASCADE
+);
+ALTER TABLE refresh_retry ENABLE ROW LEVEL SECURITY;
+ALTER TABLE refresh_retry FORCE ROW LEVEL SECURITY;
+CREATE POLICY owner_scope ON refresh_retry USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
