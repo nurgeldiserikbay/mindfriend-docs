@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "MindFriend API draft",
-    "version": "0.11.0-draft",
+    "version": "0.12.0-draft",
     "description": "Contract baseline; response domain schemas and authentication lifecycle require further specification."
   },
   "servers": [
@@ -6039,7 +6039,9 @@
           "snapshotId",
           "nextPageToken",
           "cursor",
-          "changes"
+          "changes",
+          "expiresAt",
+          "consentRevision"
         ],
         "properties": {
           "snapshotId": {
@@ -6061,6 +6063,16 @@
             "items": {
               "$ref": "#/components/schemas/SyncRemoteChange"
             }
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Fixed server-side snapshot expiry, identical on every page."
+          },
+          "consentRevision": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Consent revision bound to the snapshot; must match current authorized consent."
           }
         }
       },
