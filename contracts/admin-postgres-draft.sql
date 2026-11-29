@@ -13,3 +13,9 @@ CREATE TABLE admin_audit(id uuid PRIMARY KEY, actor_id uuid REFERENCES admin_ide
 -- valid reviews for exact hash, serialized publish/revoke, last security admin protection.
 -- Runtime must not have access to user journal, observations or restriction state.
 -- Audit insert-only grants and separate migration role required; not provisioned.
+
+ALTER TABLE admin_factor ADD COLUMN created_at timestamptz NOT NULL DEFAULT now();
+CREATE TABLE factor_enrollment_proposal(id uuid PRIMARY KEY, target_id uuid NOT NULL REFERENCES admin_identity, proposer_id uuid NOT NULL REFERENCES admin_identity, approver_id uuid REFERENCES admin_identity, purpose text NOT NULL CHECK(purpose IN ('invitation','recovery')), status text NOT NULL CHECK(status IN ('pending','approved','rejected','expired')), expires_at timestamptz NOT NULL, CHECK(target_id<>proposer_id), CHECK(approver_id IS NULL OR (approver_id<>target_id AND approver_id<>proposer_id)), CHECK(status<>'approved' OR approver_id IS NOT NULL));
+CREATE TABLE factor_enrollment_credential(id uuid PRIMARY KEY, proposal_id uuid NOT NULL UNIQUE REFERENCES factor_enrollment_proposal, digest bytea NOT NULL UNIQUE, expires_at timestamptz NOT NULL, consumed_at timestamptz);
+ALTER TABLE admin_challenge ADD COLUMN enrollment_credential_id uuid REFERENCES factor_enrollment_credential;
+-- Transaction must verify proposal approval, target binding, current role and single consumption; no raw credential stored.
