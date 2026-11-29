@@ -115,3 +115,30 @@ BEGIN
  IF EXISTS(SELECT 1 FROM refresh_retry WHERE owner_id=o AND session_id=s) THEN RAISE EXCEPTION 'retry cascade failed'; END IF;
 END $retry$;
 ROLLBACK;
+
+-- Snapshot projection allowlist and payload shape.
+BEGIN;
+INSERT INTO account(id,email,status) VALUES ('00000000-0000-0000-0000-000000000001','a@example.invalid','active');
+INSERT INTO device(owner_id,id) VALUES ('00000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001');
+DO $snapshot$
+DECLARE o uuid := '00000000-0000-0000-0000-000000000001'; s uuid := gen_random_uuid(); k text; i bigint := 0;
+BEGIN
+ INSERT INTO sync_snapshot(owner_id,id,device_id,consent_revision,snapshot_cursor,expires_at) VALUES(o,s,'10000000-0000-0000-0000-000000000001',1,0,now()+interval '15 minutes');
+ FOREACH k IN ARRAY ARRAY['enrollment','task','observation','checkIn','consent','goal','journalEntry'] LOOP
+ i := i+1;
+ INSERT INTO sync_snapshot_item VALUES(o,s,i,k,gen_random_uuid(),1,false,'{}');
+ END LOOP;
+ FOREACH k IN ARRAY ARRAY['restriction','auth_session','unknown'] LOOP
+ BEGIN
+ INSERT INTO sync_snapshot_item VALUES(o,s,8,k,gen_random_uuid(),1,false,'{}');
+ RAISE EXCEPTION 'forbidden snapshot kind accepted: %',k;
+ EXCEPTION WHEN check_violation THEN NULL; END;
+ END LOOP;
+ BEGIN
+ INSERT INTO sync_snapshot_item VALUES(o,s,8,'goal',gen_random_uuid(),1,true,'{}');
+ RAISE EXCEPTION 'tombstone payload accepted';
+ EXCEPTION WHEN check_violation THEN NULL; END;
+ DELETE FROM sync_snapshot WHERE owner_id=o AND id=s;
+ IF EXISTS(SELECT 1 FROM sync_snapshot_item WHERE owner_id=o AND snapshot_id=s) THEN RAISE EXCEPTION 'snapshot cascade failed'; END IF;
+END $snapshot$;
+ROLLBACK;
