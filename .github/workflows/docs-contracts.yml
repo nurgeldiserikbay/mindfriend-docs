@@ -1,0 +1,40 @@
+name: Documentation contracts
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_PASSWORD: test-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install openapi-spec-validator==0.7.2
+      - run: python scripts/validate_contracts.py
+      - name: Validate PostgreSQL schemas separately
+        if: always()
+        env:
+          PGPASSWORD: test-only
+          PGHOST: localhost
+          PGUSER: postgres
+        run: |
+          set -euo pipefail
+          createdb user_contract
+          createdb admin_contract
+          psql -X -v ON_ERROR_STOP=1 -d user_contract -f contracts/postgres-draft.sql
+          psql -X -v ON_ERROR_STOP=1 -d admin_contract -f contracts/admin-postgres-draft.sql
