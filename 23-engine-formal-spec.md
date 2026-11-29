@@ -35,3 +35,6 @@ Opt-in, max two coaching reminders/day default; quiet hours respected; no catch-
 | ENG-16 | reschedule twice | one occurrence and active reminder |
 | ENG-17 | correction after completion | append event and recompute |
 | ENG-18 | permission denied | manual mode, no fabricated usage |
+
+## Observation validation fixtures
+OBS-01 missing coverage with numeric value rejected; OBS-02 full/partial coverage with null rejected; OBS-03 negative screen-time rejected; OBS-04 screen-time beyond actual local-day duration rejected (DST aware); OBS-05 invalid local date/timezone rejected; OBS-06 manual and OS sources remain separate; OBS-07 changed scope hash starts separate comparison; OBS-08 duplicate operation idempotent, changed payload conflicts; OBS-09 stale revision rejected; OBS-10 permission denied does not create zero observation. Units and bounds for other metrics must be defined in approved metric registry before accepting them.
