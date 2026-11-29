@@ -60,3 +60,30 @@ BEGIN
  END LOOP;
 END $$;
 ROLLBACK;
+
+-- Observation parity with SQLite (numeric type errors are handled at API boundary).
+BEGIN;
+INSERT INTO account(id,email,status) VALUES ('00000000-0000-0000-0000-000000000001','a@example.invalid','active');
+DO $obs$
+DECLARE r record; accepted boolean;
+BEGIN
+ FOR r IN SELECT * FROM (VALUES
+ ('screen_minutes','os','full',0::numeric,true),
+ ('screen_minutes','os','missing',NULL,true),
+ ('screen_minutes','os','missing',0,false),
+ ('screen_minutes','manual','full',-1,false),
+ ('tasks_started','manual','full',1.5,false),
+ ('tasks_started','os','full',1,false),
+ ('tasks_started','manual','full',1001,false),
+ ('tasks_started','manual','full',3,true)
+ ) AS v(metric,source,coverage,value,expected) LOOP
+  accepted := true;
+  BEGIN
+   INSERT INTO observation(owner_id,id,metric,source,coverage,value,local_date,scope_hash,revision,timezone)
+   VALUES ('00000000-0000-0000-0000-000000000001',gen_random_uuid(),r.metric,r.source,r.coverage,r.value,current_date,'scope',1,'UTC');
+  EXCEPTION WHEN check_violation THEN accepted := false;
+  END;
+  IF accepted IS DISTINCT FROM r.expected THEN RAISE EXCEPTION 'observation fixture failed: %',r; END IF;
+ END LOOP;
+END $obs$;
+ROLLBACK;
