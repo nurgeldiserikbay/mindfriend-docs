@@ -12,8 +12,8 @@ Status: partial review, not release approval. Reviewed 26-storage-contract, 28-l
 | C08 | Account export job lacks retrieval endpoint | partial: status and token issuance defined; PostgreSQL job/token storage added; redemption endpoint pending |
 | C09 | Content card FK missing | partial: PostgreSQL composite card/enrollment FK added; SQLite and immutability enforcement pending |
 | C10 | Auth session lacks idle/absolute distinction | partial: PostgreSQL idle/absolute expiry fields added; rotation transaction and API alignment pending |
-| C11 | Admin storage and MFA lifecycle incomplete | open: separate identity and approvals |
-| C12 | SQL role grants and privileged RLS paths incomplete | open: test under actual runtime roles |
+| C11 | Admin storage and MFA lifecycle incomplete | partial: separate admin DDL and WebAuthn lifecycle specified; API, grants and tests pending |
+| C12 | SQL role grants and privileged RLS paths incomplete | partial: privileged role boundaries specified; executable grants/functions and runtime tests pending |
 | C13 | API expectedVersion vs response revision | corrected in API: expectedVersion equals current revision; tests pending |
 | C14 | Import preview has no selected payload transfer | open: define bounded staged import |
 | C15 | Task event projection not formalized in DDL | open: deterministic fold and transaction tests |
