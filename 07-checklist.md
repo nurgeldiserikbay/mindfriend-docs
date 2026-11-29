@@ -9,7 +9,7 @@
 - [ ] Утверждение названия, целевой аудитории и scope.
 - [ ] Независимая психологическая экспертиза, лицензии/переводы.
 - [ ] Юридическая проверка (KZ/GDPR/store/health claims).
-- [ ] Формальная спецификация OpenAPI 3.1 и machine validation.
+- [x] Формальная спецификация OpenAPI 3.1 и machine validation (draft; CI evidence below).
 - [ ] UI-прототип, UX usability и accessibility audit.
 - [ ] Android/iOS permissions and blocker spike с устройствами.
 
@@ -49,7 +49,7 @@
 - [x] Explicit scenario references for FR-01 through FR-16 exist (semantic audit pending).
 - [x] Mobile/admin screen specifications and HTML prototypes exist.
 - [x] Staged agent handoff in AGENTS.md.
-- [ ] Confirm CI results at pinned commit; fix failures and validate negative fixtures.
+- [x] Confirm CI results at pinned commit; fix failures and validate existing negative fixtures: [run 46293551716](https://github.com/nurgeldiserikbay/mindfriend-docs/actions/runs/46293551716), commit `036c5d2c83b5783bffe2be7fd1be409404dc13b5`. New changes require revalidation.
 - [ ] Verify exact traceability IDs and cross-document consistency (36,39).
 - [ ] Validate prototype flows and accessibility; resolve placeholders.
 - [ ] Complete executable privilege grants, worker leases, sync/hold persistence and retention decisions.
