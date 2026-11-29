@@ -29,3 +29,7 @@ COMMIT;
 -- Application transactions must enforce guest/no outbox, consent, event transitions,
 -- timezone validation, one workspace per file, and emergency release independent of DB.
 -- No encryption or migration execution is implied by this reference.
+
+-- Snapshot staging is isolated from the live projection until atomic finalization.
+CREATE TABLE snapshot_stage(snapshot_id TEXT PRIMARY KEY, account_id TEXT NOT NULL, device_id TEXT NOT NULL, consent_revision INTEGER NOT NULL CHECK(consent_revision>0), snapshot_cursor TEXT NOT NULL, next_page_token TEXT, expires_at INTEGER NOT NULL, complete INTEGER NOT NULL DEFAULT 0 CHECK(complete IN (0,1)), CHECK(complete=0 OR next_page_token IS NULL));
+CREATE TABLE snapshot_stage_item(snapshot_id TEXT NOT NULL REFERENCES snapshot_stage(snapshot_id) ON DELETE CASCADE, entity TEXT NOT NULL, entity_id TEXT NOT NULL, revision INTEGER NOT NULL CHECK(revision>0), tombstone INTEGER NOT NULL CHECK(tombstone IN (0,1)), payload TEXT, PRIMARY KEY(snapshot_id,entity,entity_id), CHECK((tombstone=1 AND payload IS NULL) OR (tombstone=0 AND payload IS NOT NULL)));
