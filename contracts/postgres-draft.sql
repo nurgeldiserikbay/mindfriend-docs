@@ -242,3 +242,27 @@ ALTER TABLE sync_owner_state ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sync_owner_state FORCE ROW LEVEL SECURITY;
 CREATE POLICY owner_scope ON sync_owner_state USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
 CREATE INDEX sync_change_retention ON sync_change(owner_id,created_at,cursor);
+
+-- Server snapshot materialization: immutable authorized projection, never live pagination.
+CREATE TABLE sync_snapshot (
+ owner_id uuid NOT NULL, id uuid NOT NULL, device_id uuid NOT NULL,
+ consent_revision bigint NOT NULL CHECK(consent_revision>0), snapshot_cursor bigint NOT NULL CHECK(snapshot_cursor>=0),
+ created_at timestamptz NOT NULL DEFAULT now(), expires_at timestamptz NOT NULL,
+ PRIMARY KEY(owner_id,id), FOREIGN KEY(owner_id,device_id) REFERENCES device,
+ CHECK(expires_at>created_at)
+);
+CREATE TABLE sync_snapshot_item (
+ owner_id uuid NOT NULL, snapshot_id uuid NOT NULL, ordinal bigint NOT NULL CHECK(ordinal>0),
+ entity_type text NOT NULL, entity_id uuid NOT NULL, revision bigint NOT NULL CHECK(revision>0),
+ tombstone boolean NOT NULL, payload jsonb,
+ PRIMARY KEY(owner_id,snapshot_id,ordinal), UNIQUE(owner_id,snapshot_id,entity_type,entity_id),
+ FOREIGN KEY(owner_id,snapshot_id) REFERENCES sync_snapshot(owner_id,id) ON DELETE CASCADE,
+ CHECK((tombstone AND payload IS NULL) OR (NOT tombstone AND payload IS NOT NULL AND jsonb_typeof(payload)='object'))
+);
+ALTER TABLE sync_snapshot ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sync_snapshot FORCE ROW LEVEL SECURITY;
+CREATE POLICY owner_scope ON sync_snapshot USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
+ALTER TABLE sync_snapshot_item ENABLE ROW LEVEL SECURITY;
+ALTER TABLE sync_snapshot_item FORCE ROW LEVEL SECURITY;
+CREATE POLICY owner_scope ON sync_snapshot_item USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
+CREATE INDEX sync_snapshot_expiry ON sync_snapshot(expires_at);
