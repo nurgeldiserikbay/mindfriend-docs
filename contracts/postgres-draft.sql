@@ -60,16 +60,16 @@ CREATE TABLE task_event (
  PRIMARY KEY(owner_id,id), UNIQUE(owner_id,operation_id), UNIQUE(owner_id,occurrence_id,event_sequence),
  FOREIGN KEY(owner_id,occurrence_id) REFERENCES task_occurrence
 );
-CREATE TABLE observation (
- owner_id uuid REFERENCES account(id), id uuid, metric text NOT NULL,
+CREATE TABLE observation (timezone text NOT NULL, 
+ owner_id uuid REFERENCES account(id), id uuid, metric text NOT NULL CHECK(metric IN ('screen_minutes','tasks_started','focus_intervals','routine_events')),
  source text NOT NULL CHECK(source IN ('manual','os')), local_date date NOT NULL,
  coverage text NOT NULL CHECK(coverage IN ('full','partial','missing')),
  value numeric, scope_hash text NOT NULL, revision bigint NOT NULL CHECK(revision>0),
  PRIMARY KEY(owner_id,id), CHECK((coverage='missing' AND value IS NULL) OR (coverage<>'missing' AND value IS NOT NULL))
 );
-CREATE TABLE check_in (
- owner_id uuid REFERENCES account(id), id uuid, measure text NOT NULL,
- value numeric NOT NULL, local_date date NOT NULL, revision bigint NOT NULL CHECK(revision>0),
+CREATE TABLE check_in (timezone text NOT NULL, 
+ owner_id uuid REFERENCES account(id), id uuid, measure text NOT NULL CHECK(measure IN ('perceived_control','perceived_difficulty','perceived_fatigue','perceived_rest','perceived_tension','perceived_functioning')),
+ value numeric NOT NULL CHECK(value IN (0,1,2,3,4)), local_date date NOT NULL, revision bigint NOT NULL CHECK(revision>0),
  PRIMARY KEY(owner_id,id)
 );
 CREATE TABLE journal_entry (
