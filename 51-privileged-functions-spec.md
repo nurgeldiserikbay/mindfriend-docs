@@ -1,0 +1,20 @@
+# 51. Privileged function specification
+Normative draft supplement to 47 and 50. No general owner impersonation function. All interfaces below are internal database/service boundaries, not public HTTP endpoints.
+| Function | Caller | Input | Result |
+|---|---|---|---|
+| auth_lookup_session | auth_service | keyed refresh digest, device ID | minimal session metadata or generic rejection |
+| auth_rotate_session | auth_service | session ID, old/new digest, operation ID | atomic rotation or reuse revocation |
+| claim_export | export_worker | worker ID | job ID, lease ID, expiry or none |
+| read_export_page | export_worker | job ID, lease ID, opaque cursor | bounded authorized projection |
+| finish_export | export_worker | job ID, lease ID, artifact reference | completed or rejected |
+| claim_deletion | deletion_worker | worker ID | job ID, lease ID, expiry or none |
+| purge_owner_batch | deletion_worker | job ID, lease ID, bounded cursor | count and next cursor |
+| finish_deletion | deletion_worker | job ID, lease ID | verified completion or retry |
+## Transaction rules
+Auth lookup never returns email, journal or arbitrary owner records; validate device binding, account active, expiry and revocation. Rotation locks session, checks exact retry before reuse detection, revokes family on nonidentical reuse. No raw token stored.
+Worker claims use row lock with SKIP LOCKED, unique lease ID, proposed 60-second lease and heartbeat; every operation checks lease and bound job owner. No caller-supplied owner ID. Stale worker cannot finish or read. Export rechecks account and consent on every page and before delivery; deletion cancels export and invalidates tokens. Artifact cleanup idempotent.
+Deletion transaction marks account deleting, revokes sessions, writes minimal deletion ledger and durable job before acknowledgement. Purge in bounded batches with FK-safe order; preserve ledger independently of account FK. Finish only after all scoped data and artifact cleanup verified; backup expiry tracked separately. Never restore deleted account from backup.
+## Security and acceptance
+Dedicated non-login function owners, fixed trusted search_path, fully qualified names, explicit EXECUTE only, no PUBLIC access, no broad BYPASSRLS. Narrow RLS policies required for each function owner; runtime roles remain denied until implementation reviewed. Proposed lease duration subject to load testing.
+PF-01 wrong device; PF-02 expired session; PF-03 refresh reuse; PF-04 concurrent claim; PF-05 stale lease; PF-06 wrong job; PF-07 revoked consent; PF-08 deletion cancels export; PF-09 retry purge; PF-10 ledger survives account purge; PF-11 no arbitrary owner input; PF-12 no PUBLIC execute.
+Executable function bodies and integration tests remain pending; this document specifies behavior only.
