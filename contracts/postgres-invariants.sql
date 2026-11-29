@@ -15,7 +15,7 @@ DO $$ BEGIN
  RAISE EXCEPTION 'paused slot invariant failed';
  EXCEPTION WHEN unique_violation THEN NULL; END;
  BEGIN
- INSERT INTO observation(owner_id,id,metric,source,local_date,coverage,value,scope_hash,revision) VALUES ('00000000-0000-0000-0000-000000000002','20000000-0000-0000-0000-000000000001','minutes','manual',current_date,'full',1,'scope',1);
+ INSERT INTO observation(owner_id,id,metric,source,local_date,coverage,value,scope_hash,revision,timezone) VALUES ('00000000-0000-0000-0000-000000000002','20000000-0000-0000-0000-000000000001','screen_minutes','manual',current_date,'full',1,'scope',1,'UTC');
  RAISE EXCEPTION 'cross-owner write allowed';
  EXCEPTION WHEN insufficient_privilege THEN NULL; END;
 END $$;
@@ -41,5 +41,22 @@ BEGIN
   END;
   INSERT INTO deletion_job(id,owner_id,status,created_at,lease_id,lease_until,worker_id)
   VALUES(gen_random_uuid(),gen_random_uuid(),'running',now(),gen_random_uuid(),now()+interval '1 minute',gen_random_uuid());
+END $$;
+ROLLBACK;
+
+-- Goal registry parity with SQLite fixtures.
+BEGIN;
+INSERT INTO account(id,email,status) VALUES ('00000000-0000-0000-0000-000000000001','a@example.invalid','active');
+DO $$
+DECLARE r record; accepted boolean;
+BEGIN
+ FOR r IN SELECT * FROM (VALUES ('screen_minutes',0::numeric,true),('screen_minutes',1440,true),('screen_minutes',1441,false),('screen_minutes',-1,false),('tasks_started',1000,true),('tasks_started',1001,false),('focus_intervals',1.5,false),('routine_events',NULL,true),('unknown',NULL,false)) AS v(metric,target,expected) LOOP
+  accepted := true;
+  BEGIN
+   INSERT INTO goal(owner_id,id,metric,target,revision) VALUES ('00000000-0000-0000-0000-000000000001',gen_random_uuid(),r.metric,r.target,1);
+  EXCEPTION WHEN check_violation THEN accepted := false;
+  END;
+  IF accepted IS DISTINCT FROM r.expected THEN RAISE EXCEPTION 'goal fixture failed: % %',r.metric,r.target; END IF;
+ END LOOP;
 END $$;
 ROLLBACK;
