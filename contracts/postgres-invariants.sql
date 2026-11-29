@@ -23,3 +23,23 @@ SELECT set_config('app.owner_id','00000000-0000-0000-0000-000000000002',true);
 DO $$ BEGIN IF EXISTS(SELECT 1 FROM enrollment) THEN RAISE EXCEPTION 'cross-owner read allowed'; END IF; END $$;
 RESET ROLE;
 ROLLBACK;
+
+-- Deletion job lease invariants, isolated from owner fixtures.
+BEGIN;
+DO $$
+BEGIN
+  BEGIN
+    INSERT INTO deletion_job(id,owner_id,status,created_at) VALUES(gen_random_uuid(),gen_random_uuid(),'running',now());
+    RAISE EXCEPTION 'running deletion without lease accepted';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  BEGIN
+    INSERT INTO deletion_job(id,owner_id,status,created_at,completed_at,lease_id,lease_until,worker_id)
+    VALUES(gen_random_uuid(),gen_random_uuid(),'completed',now(),now(),gen_random_uuid(),now()+interval '1 minute',gen_random_uuid());
+    RAISE EXCEPTION 'completed deletion with lease accepted';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+  INSERT INTO deletion_job(id,owner_id,status,created_at,lease_id,lease_until,worker_id)
+  VALUES(gen_random_uuid(),gen_random_uuid(),'running',now(),gen_random_uuid(),now()+interval '1 minute',gen_random_uuid());
+END $$;
+ROLLBACK;
