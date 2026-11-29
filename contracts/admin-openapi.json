@@ -261,7 +261,13 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "adminCookie": [],
+            "csrf": []
+          }
+        ]
       }
     },
     "/drafts/{id}": {
@@ -416,7 +422,13 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "adminCookie": [],
+            "csrf": []
+          }
+        ]
       }
     },
     "/drafts/{id}/submit": {
@@ -563,7 +575,13 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "adminCookie": [],
+            "csrf": []
+          }
+        ]
       }
     },
     "/drafts/{id}/reviews": {
@@ -710,7 +728,13 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "adminCookie": [],
+            "csrf": []
+          }
+        ]
       }
     },
     "/drafts/{id}/publish": {
@@ -857,7 +881,13 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "adminCookie": [],
+            "csrf": []
+          }
+        ]
       }
     },
     "/drafts/{id}/revoke": {
@@ -1004,7 +1034,13 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "adminCookie": [],
+            "csrf": []
+          }
+        ]
       }
     },
     "/drafts/{id}/retire": {
@@ -1151,7 +1187,13 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "adminCookie": [],
+            "csrf": []
+          }
+        ]
       }
     },
     "/admins/{id}/role-proposals": {
@@ -1298,7 +1340,13 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "adminCookie": [],
+            "csrf": []
+          }
+        ]
       }
     },
     "/role-proposals/{id}/approve": {
@@ -1435,7 +1483,13 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "adminCookie": [],
+            "csrf": []
+          }
+        ]
       }
     },
     "/sessions/{id}": {
@@ -1572,7 +1626,13 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "adminCookie": [],
+            "csrf": []
+          }
+        ]
       }
     },
     "/audit": {
@@ -1943,7 +2003,13 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "adminCookie": [],
+            "csrf": []
+          }
+        ]
       }
     },
     "/health": {
@@ -2056,9 +2122,9 @@
     },
     "/auth/challenge": {
       "post": {
-        "operationId": "startAdminAuth",
-        "description": "Validate exact trusted Origin; WebAuthn challenge single-use, user verification required. No bearer token in response.",
-        "parameters": [],
+        "operationId": "startLogin",
+        "security": [],
+        "description": "Verify exact allowed Origin; rate limit; challenge single use; user verification required. Login response sets Secure HttpOnly SameSite=Strict host-only session cookie; no token in response body.",
         "responses": {
           "200": {
             "description": "Success",
@@ -2068,7 +2134,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/AuthChallenge"
+                      "$ref": "#/components/schemas/WebAuthnChallenge"
                     }
                   },
                   "required": [
@@ -2160,13 +2226,12 @@
             }
           }
         },
-        "security": [],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AuthStart"
+                "$ref": "#/components/schemas/LoginStart"
               }
             }
           }
@@ -2175,9 +2240,9 @@
     },
     "/auth/verify": {
       "post": {
-        "operationId": "verifyAdminAuth",
-        "description": "Validate exact trusted Origin; WebAuthn challenge single-use, user verification required. No bearer token in response.",
-        "parameters": [],
+        "operationId": "verifyLogin",
+        "security": [],
+        "description": "Verify exact allowed Origin; rate limit; challenge single use; user verification required. Login response sets Secure HttpOnly SameSite=Strict host-only session cookie; no token in response body.",
         "responses": {
           "200": {
             "description": "Success",
@@ -2196,14 +2261,6 @@
                   "additionalProperties": false
                 }
               }
-            },
-            "headers": {
-              "Set-Cookie": {
-                "description": "Secure HttpOnly SameSite=Strict Path=/; no Domain; logout clears cookie.",
-                "schema": {
-                  "type": "string"
-                }
-              }
             }
           },
           "400": {
@@ -2287,13 +2344,12 @@
             }
           }
         },
-        "security": [],
         "requestBody": {
           "required": true,
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AuthAssertion"
+                "$ref": "#/components/schemas/WebAuthnAssertion"
               }
             }
           }
@@ -2303,18 +2359,13 @@
     "/auth/step-up/challenge": {
       "post": {
         "operationId": "startStepUp",
-        "description": "Validate exact trusted Origin; WebAuthn challenge single-use, user verification required. No bearer token in response.",
-        "parameters": [
+        "security": [
           {
-            "name": "X-CSRF-Token",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 32
-            }
+            "adminCookie": [],
+            "csrf": []
           }
         ],
+        "description": "Verify exact allowed Origin; rate limit; challenge single use; user verification required. Login response sets Secure HttpOnly SameSite=Strict host-only session cookie; no token in response body.",
         "responses": {
           "200": {
             "description": "Success",
@@ -2324,7 +2375,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/AuthChallenge"
+                      "$ref": "#/components/schemas/WebAuthnChallenge"
                     }
                   },
                   "required": [
@@ -2421,18 +2472,13 @@
     "/auth/step-up/verify": {
       "post": {
         "operationId": "verifyStepUp",
-        "description": "Validate exact trusted Origin; WebAuthn challenge single-use, user verification required. No bearer token in response.",
-        "parameters": [
+        "security": [
           {
-            "name": "X-CSRF-Token",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 32
-            }
+            "adminCookie": [],
+            "csrf": []
           }
         ],
+        "description": "Verify exact allowed Origin; rate limit; challenge single use; user verification required. Login response sets Secure HttpOnly SameSite=Strict host-only session cookie; no token in response body.",
         "responses": {
           "200": {
             "description": "Success",
@@ -2539,7 +2585,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AuthAssertion"
+                "$ref": "#/components/schemas/WebAuthnAssertion"
               }
             }
           }
@@ -2549,18 +2595,13 @@
     "/auth/logout": {
       "post": {
         "operationId": "logoutAdmin",
-        "description": "Validate exact trusted Origin; WebAuthn challenge single-use, user verification required. No bearer token in response.",
-        "parameters": [
+        "security": [
           {
-            "name": "X-CSRF-Token",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "minLength": 32
-            }
+            "adminCookie": [],
+            "csrf": []
           }
         ],
+        "description": "Verify exact allowed Origin; rate limit; challenge single use; user verification required. Login response sets Secure HttpOnly SameSite=Strict host-only session cookie; no token in response body.",
         "responses": {
           "200": {
             "description": "Success",
@@ -2577,14 +2618,6 @@
                     "data"
                   ],
                   "additionalProperties": false
-                }
-              }
-            },
-            "headers": {
-              "Set-Cookie": {
-                "description": "Secure HttpOnly SameSite=Strict Path=/; no Domain; logout clears cookie.",
-                "schema": {
-                  "type": "string"
                 }
               }
             }
@@ -2679,6 +2712,11 @@
         "type": "apiKey",
         "in": "cookie",
         "name": "__Host-admin_session"
+      },
+      "csrf": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-CSRF-Token"
       }
     },
     "schemas": {
@@ -3083,18 +3121,92 @@
           "absoluteExpiresAt": {
             "type": "string",
             "format": "date-time"
-          },
-          "mfaAt": {
-            "type": "string",
-            "format": "date-time"
           }
         },
         "required": [
           "id",
           "csrfToken",
           "idleExpiresAt",
-          "absoluteExpiresAt",
-          "mfaAt"
+          "absoluteExpiresAt"
+        ],
+        "additionalProperties": false
+      },
+      "WebAuthnChallenge": {
+        "type": "object",
+        "properties": {
+          "challengeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "challenge": {
+            "type": "string"
+          },
+          "rpId": {
+            "type": "string"
+          },
+          "timeout": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "userVerification": {
+            "const": "required"
+          }
+        },
+        "required": [
+          "challengeId",
+          "challenge",
+          "rpId",
+          "timeout",
+          "userVerification"
+        ],
+        "additionalProperties": false
+      },
+      "WebAuthnAssertion": {
+        "type": "object",
+        "properties": {
+          "challengeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "id": {
+            "type": "string"
+          },
+          "clientDataJSON": {
+            "type": "string"
+          },
+          "authenticatorData": {
+            "type": "string"
+          },
+          "signature": {
+            "type": "string"
+          },
+          "userHandle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "challengeId",
+          "id",
+          "clientDataJSON",
+          "authenticatorData",
+          "signature",
+          "userHandle"
+        ],
+        "additionalProperties": false
+      },
+      "LoginStart": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "format": "email"
+          }
+        },
+        "required": [
+          "email"
         ],
         "additionalProperties": false
       }
