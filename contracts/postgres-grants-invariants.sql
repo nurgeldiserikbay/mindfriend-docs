@@ -1,0 +1,16 @@
+-- Run after postgres-grants-draft.sql as test database administrator.
+BEGIN;
+DO $$
+BEGIN
+ IF has_table_privilege('mf_user_runtime','journal_entry','DELETE') THEN RAISE EXCEPTION 'runtime delete granted'; END IF;
+ IF has_table_privilege('mf_user_runtime','auth_session','SELECT') THEN RAISE EXCEPTION 'runtime session read granted'; END IF;
+ IF has_table_privilege('mf_user_runtime','task_event','UPDATE') THEN RAISE EXCEPTION 'event mutation granted'; END IF;
+ IF has_table_privilege('mf_user_runtime','audit_event','UPDATE') THEN RAISE EXCEPTION 'audit mutation granted'; END IF;
+ IF has_table_privilege('mf_auth_service','journal_entry','SELECT') THEN RAISE EXCEPTION 'auth journal read granted'; END IF;
+ IF has_table_privilege('mf_export_worker','journal_entry','SELECT') THEN RAISE EXCEPTION 'unscoped export granted'; END IF;
+ IF has_table_privilege('mf_deletion_worker','account','DELETE') THEN RAISE EXCEPTION 'unscoped deletion granted'; END IF;
+ IF has_schema_privilege('mf_user_runtime','public','CREATE') THEN RAISE EXCEPTION 'runtime schema creation granted'; END IF;
+ IF NOT has_table_privilege('mf_user_runtime','task_event','INSERT') THEN RAISE EXCEPTION 'event append missing'; END IF;
+ IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname LIKE 'mf_%' AND (rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb)) THEN RAISE EXCEPTION 'privileged runtime role'; END IF;
+END $$;
+ROLLBACK;
