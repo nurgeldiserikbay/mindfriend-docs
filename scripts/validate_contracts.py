@@ -36,6 +36,7 @@ try:
         ("tasks_started", "os", "full", 1, False),
         ("tasks_started", "manual", "full", 1001, False),
         ("tasks_started", "manual", "full", 3, True),
+        ("screen_minutes", "manual", "full", "invalid", False),
     ]
     for i, (metric, source, coverage, value, expected) in enumerate(fixtures):
         try:
@@ -46,6 +47,27 @@ try:
             actual = False
         assert actual == expected, f"observation fixture {i}: {actual} != {expected}"
     print("SQLite observation fixtures PASS", len(fixtures))
+    goals = [
+        ("screen_minutes", 0, True),
+        ("screen_minutes", 1440, True),
+        ("screen_minutes", 1441, False),
+        ("screen_minutes", -1, False),
+        ("screen_minutes", "invalid", False),
+        ("tasks_started", 1000, True),
+        ("tasks_started", 1001, False),
+        ("focus_intervals", 1.5, False),
+        ("routine_events", None, True),
+        ("unknown", None, False),
+    ]
+    for i, (metric, target, expected) in enumerate(goals):
+        try:
+            db.execute("INSERT INTO goal(id,metric,target,revision) VALUES(?,?,?,1)",
+                       (str(i), metric, target))
+            actual = True
+        except sqlite3.IntegrityError:
+            actual = False
+        assert actual == expected, f"goal fixture {i}: {actual} != {expected}"
+    print("SQLite goal fixtures PASS", len(goals))
 except Exception as exc:
     errors.append(f"SQLite: {exc}")
 for error in errors:
