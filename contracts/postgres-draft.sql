@@ -255,7 +255,7 @@ CREATE TABLE sync_snapshot (
 );
 CREATE TABLE sync_snapshot_item (
  owner_id uuid NOT NULL, snapshot_id uuid NOT NULL, ordinal bigint NOT NULL CHECK(ordinal>0),
- entity_type text NOT NULL, entity_id uuid NOT NULL, revision bigint NOT NULL CHECK(revision>0),
+ entity_type text NOT NULL CHECK(entity_type IN ('enrollment','task','observation','checkIn','consent','goal','journalEntry')), entity_id uuid NOT NULL, revision bigint NOT NULL CHECK(revision>0),
  tombstone boolean NOT NULL, payload jsonb,
  PRIMARY KEY(owner_id,snapshot_id,ordinal), UNIQUE(owner_id,snapshot_id,entity_type,entity_id),
  FOREIGN KEY(owner_id,snapshot_id) REFERENCES sync_snapshot(owner_id,id) ON DELETE CASCADE,
