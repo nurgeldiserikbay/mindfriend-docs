@@ -13,3 +13,6 @@ SYNC-01 duplicate across direct/batch routes; SYNC-02 mismatched nested ID; SYNC
 These are specification vectors, not executed tests.
 
 SYNC-15 duplicate natural key across devices; SYNC-16 stale enrollment on offline create; SYNC-17 snapshot consent revoked mid-page; SYNC-18 snapshot expiry; SYNC-19 changes after snapshot cursor replayed without gaps.
+
+## Local queue persistence supplement
+SQLite outbox entity task_create maps to SyncChange.kind taskCreate. Insert occurrence and outbox atomically in account workspace with sync consent; guest never queues cloud work. hold_outbox is separate: activation persisted atomically with local hold and epoch; dispatch activation before ordinary sync, never replay stale release automatically. On restart sending becomes pending with unchanged operation ID. Consent revocation stops cloud dispatch and purges unauthorized queued payloads, but preserves local safety state. Acknowledgement removes only matching operation; a newer local activation cannot be cleared by an older acknowledgement. Release requires fresh explicit confirmation and current server epoch/revision. Tests: SYNC-20 restart during hold activation; SYNC-21 older acknowledgement cannot clear new hold; SYNC-22 guest task never queued; SYNC-23 atomic task creation/outbox rollback. SQL execution remains unverified.
