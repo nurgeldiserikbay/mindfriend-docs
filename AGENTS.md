@@ -1,5 +1,5 @@
 # AGENTS.md — инструкции Claude и другим coding agents
-1. Прочитать README и документы 01–48 и contracts/, в особенности Product, Engine, Safety, Data model и Acceptance tests.
+1. Прочитать README и документы 01–53 и contracts/, в особенности Product, Engine, Safety, Data model и Acceptance tests.
 2. Документы — DRAFT: не трактовать психологические гипотезы как утверждённые клинические протоколы. Не публиковать health claims без независимой экспертизы.
 3. Разработка вертикальными срезами: local shell → tasks → progress → limits feasibility → optional cloud; каждый срез включает тесты, доступность и ошибки.
 4. Главный сценарий работает офлайн, без аккаунта и ИИ. ИИ никогда не является authority для safety и не меняет ограничения.
@@ -15,7 +15,9 @@
 - S1: Flutter shell, guest workspace, SQLite migrations, synthetic fixtures; offline onboarding U01–U04. Exit: migration, isolation, accessibility tests.
 - S2: immutable catalog, scheduler, task events, progress, review and personalization (20–23,38,44). Exit: ENG/IT/PER scenarios with evidence.
 - S3: privacy, hold, offline support, reminder-only restrictions (25,28,45). Exit: HOLD/R/L scenarios; no unreviewed crisis copy in public builds.
-- S4: optional cloud auth, sync, export/deletion (26,27,38,46,47); verify SQL grants and transaction boundaries before enabling endpoints. Exit: AUTH/SYNC/PRIV tests.
+- S4: optional cloud auth, sync, export/deletion (26,27,38,46,47,50,51,53); verify SQL grants and transaction boundaries before enabling endpoints. Exit: AUTH/SYNC/PRIV/PF/RET/DR tests.
 - S5: admin content lifecycle (29,31,37,48), signed content and independent approvals; optional billing/AI only after core acceptance.
 - S6: device/policy, clinical/legal/locale review and pilot before public release. Enforced restrictions remain disabled until approved.
 Each slice: read normative documents, list unresolved decisions, implement minimal vertical slice, run tests, report exact commands/results/commit and update 07. Never treat proposed defaults or draft exercise content as approved. If contracts disagree, stop affected slice and document resolution; unrelated safe work may continue. No production credentials or real personal data in fixtures.
+
+S4 must not enable cloud traffic until scoped function bodies, retention workers, artifact cleanup and independent recovery ledger are implemented and tested. Draft SQL fixtures do not substitute for concurrent transaction or recovery drills.
