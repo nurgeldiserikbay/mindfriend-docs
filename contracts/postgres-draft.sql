@@ -188,11 +188,14 @@ CREATE POLICY owner_scope ON import_preview USING (owner_id = nullif(current_set
 CREATE TABLE export_job (
  owner_id uuid REFERENCES account(id), id uuid, status text NOT NULL CHECK(status IN ('pending','completed','failed','expired')),
  created_at timestamptz NOT NULL, expires_at timestamptz NOT NULL, object_key text,
- PRIMARY KEY(owner_id,id), CHECK(status <> 'completed' OR object_key IS NOT NULL)
+ PRIMARY KEY(owner_id,id), CHECK(status <> 'completed' OR object_key IS NOT NULL),
+ CHECK(expires_at>created_at AND expires_at<=created_at+interval '24 hours')
 );
 CREATE TABLE export_token (
- digest bytea PRIMARY KEY, owner_id uuid NOT NULL, job_id uuid NOT NULL, expires_at timestamptz NOT NULL, consumed_at timestamptz,
- FOREIGN KEY(owner_id,job_id) REFERENCES export_job
+ digest bytea PRIMARY KEY, owner_id uuid NOT NULL, job_id uuid NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), expires_at timestamptz NOT NULL, consumed_at timestamptz,
+ CHECK(expires_at>created_at AND expires_at<=created_at+interval '5 minutes'),
+ CHECK(consumed_at IS NULL OR (consumed_at>=created_at AND consumed_at<expires_at)),
+ FOREIGN KEY(owner_id,job_id) REFERENCES export_job ON DELETE CASCADE
 );
 ALTER TABLE export_job ENABLE ROW LEVEL SECURITY;
 ALTER TABLE export_job FORCE ROW LEVEL SECURITY;
