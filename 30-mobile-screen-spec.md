@@ -35,3 +35,22 @@ UX01 guest offline entry; UX02 underage exit; UX03 skip baseline; UX04 skip exer
 
 ## Final exceptional flows
 U02: adult confirmation is explicit; declining exits enrollment without creating cloud account. U04: permission denial or skip leaves baseline unknown, not zero. U06: stop/skip immediately available; no forced timer completion; revoked card cannot start. U10: show exact proposed patch and reason in neutral language, accept/reject separately; stale response retains current plan. U11/U15: show safety hold status, dedicated release confirmation, then separate resume; never require declaration of safety. U12/U13: preview exact apps, expiry and actual capability; reminder-only until enforcement validated; disable globally without confirmation, show verified result or OS recovery steps. U17: distinguish local deletion from pending cloud deletion, show no success before acknowledgement. U19: preview conflicts and categories, preserve guest data on decline. U09: show coverage and missing days explicitly. These are normative interaction requirements, not browser/device validation.
+
+## Screen transition acceptance supplement
+| ID | Entry and action | Required destination / state |
+|---|---|---|
+| UX19 | U01 local entry offline | U02 then U03; no auth request |
+| UX20 | U03 existing primary program | U11 explicit pause/stop choice; cancel preserves original |
+| UX21 | U05 task selected then U06 skip | U05 updated once; no restriction change |
+| UX22 | U10 proposal conflicts | U10 current plan and refresh option; no automatic retry |
+| UX23 | U15 hold release confirmed | U11 paused; separate resume; restrictions remain off |
+| UX24 | U13 disable from any relevant screen | Verified disabled state or OS recovery guidance; no confirmation |
+| UX25 | U17 export requested | Pending/completed/failed/expired status; recent auth before token issuance |
+| UX26 | U17 download interrupted | New token required; no reusable storage link |
+| UX27 | U17 cloud deletion confirmed offline | Not submitted; local scope unchanged; explicit retry |
+| UX28 | U18 verification requires enrollment | Explicit terms acceptance before cloud account creation; decline preserves guest |
+| UX29 | U19 import conflict or decline | Guest workspace preserved; no silent merge |
+| UX30 | U20 entitlement expires | Basic plan, support, export and deletion remain reachable |
+| UX31 | U22 AI unavailable or consent withdrawn | Deterministic local alternative; no state mutation |
+| UX32 | U09 insufficient observations | Unknown coverage shown; no zero-improvement claim |
+For each transition verify back navigation, focus restoration, localized error text and duplicate taps. Test at 360dp and tablet width, system font scaling, TalkBack and offline mode. These are specification cases; browser navigation smoke tests do not establish these behaviors. See 20,27,38,44–46,50,51 for normative transaction and safety rules.
