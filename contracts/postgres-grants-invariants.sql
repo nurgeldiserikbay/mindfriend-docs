@@ -23,3 +23,13 @@ BEGIN
  IF has_table_privilege('mf_auth_service','refresh_retry','SELECT,INSERT,UPDATE,DELETE') THEN RAISE EXCEPTION 'unscoped auth retry access granted'; END IF;
 END $checks$;
 ROLLBACK;
+
+DO $cleanup_grants$
+DECLARE role_name text;
+BEGIN
+ FOREACH role_name IN ARRAY ARRAY['mf_user_runtime','mf_auth_service','mf_export_worker','mf_deletion_worker'] LOOP
+ IF has_table_privilege(role_name,'artifact_cleanup','SELECT,INSERT,UPDATE,DELETE,TRUNCATE') THEN
+ RAISE EXCEPTION 'unscoped artifact cleanup access: %',role_name;
+ END IF;
+ END LOOP;
+END $cleanup_grants$;
