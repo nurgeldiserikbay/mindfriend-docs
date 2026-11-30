@@ -46,3 +46,33 @@ BR-01–05 → FR-01–05; BR-06–09 → FR-06/10/11; BR-10–16 → FR-05/08/1
 
 ## Open decisions
 Owner approval: age, single active program, reminder defaults, baseline length, subscription scope, working name. Clinical reviewer approves content and safety criteria; legal reviewer approves privacy and product classification. Platform spike validates restriction capabilities. These defaults are product hypotheses, not medical thresholds.
+
+## Business-rule acceptance index
+Each case is a required specification test, not execution evidence. Proposed product defaults remain subject to owner approval.
+| Case | Rule | Expected behavior |
+|---|---|---|
+| BR-T01 | BR-01 | Underage declaration rejects enrollment without retaining birth date |
+| BR-T02 | BR-02 | Second primary enrollment cannot silently replace first |
+| BR-T03 | BR-03 | Goal may be absent or edited without forced abstinence |
+| BR-T04 | BR-04 | Skipped baseline permits tasks but suppresses comparison |
+| BR-T05 | BR-05 | Cap zero suppresses future tasks; cap above three rejected |
+| BR-T06 | BR-06 | Duplicate completion has one effect; skip has no penalty |
+| BR-T07 | BR-07 | Ignored weekly review leaves plan unchanged |
+| BR-T08 | BR-08 | Stale adaptation acceptance conflicts |
+| BR-T09 | BR-09 | Active hold prevents escalation and new coaching; release leaves paused |
+| BR-T10 | BR-10 | Missed task never activates restriction |
+| BR-T11 | BR-11 | Second device never inherits active enforcement |
+| BR-T12 | BR-12 | Stop cancels future tasks and linked restrictions |
+| BR-T13 | BR-13 | Pause/resume creates no backlog |
+| BR-T14 | BR-14 | Permission loss disables enforcement and offers manual mode |
+| BR-T15 | BR-15 | Offline disable works without auth or payment |
+| BR-T16 | BR-16 | Quiet hours and reminder cap respected without catch-up |
+| BR-T17 | BR-17 | Journal sync and AI consent independent and off by default |
+| BR-T18 | BR-18 | Missing observation never displayed as zero |
+| BR-T19 | BR-19 | Cloud deletion preserves independent guest workspace |
+| BR-T20 | BR-20 | Offline support reachable without subscription |
+| BR-T21 | BR-21 | Known revoked content cannot generate tasks |
+| BR-T22 | BR-22 | AI output cannot mutate plan or restriction |
+| BR-T23 | BR-23 | Expired subscription preserves basic plan and safety/data rights |
+| BR-T24 | BR-24 | Baseline reset preserves historical results |
+For BR-09, section 45 governs hold activation/release; for BR-05, section 44 governs at most one new card per local date, with explicit repeats within the daily cap. A hold release never resumes coaching or enforcement. No proposed cap or baseline duration is a medical threshold.
