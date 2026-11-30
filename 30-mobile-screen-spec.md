@@ -54,3 +54,25 @@ U02: adult confirmation is explicit; declining exits enrollment without creating
 | UX31 | U22 AI unavailable or consent withdrawn | Deterministic local alternative; no state mutation |
 | UX32 | U09 insufficient observations | Unknown coverage shown; no zero-improvement claim |
 For each transition verify back navigation, focus restoration, localized error text and duplicate taps. Test at 360dp and tablet width, system font scaling, TalkBack and offline mode. These are specification cases; browser navigation smoke tests do not establish these behaviors. See 20,27,38,44–46,50,51 for normative transaction and safety rules.
+
+## Screen-to-API inventory
+All HTTP operations below are optional cloud paths except explicit cloud account/data actions. Local guest flows never depend on HTTP. Paths checked against current OpenAPI inventory; payload and authorization semantics remain governed by contracts.
+| Screens | Local responsibility | Cloud operations |
+|---|---|---|
+| U01–U02 | Local eligibility and guest entry | No mandatory HTTP |
+| U03–U04 | Local catalog, goals and baseline | GET /programs; POST /enrollments; POST /observations; POST /sync |
+| U05–U07 | Local task engine and calendar | GET /tasks; POST /tasks/{id}/events |
+| U08–U09 | Local check-in and analytics | POST /check-ins; POST /observations; POST /sync |
+| U10 | Local deterministic review | GET /reviews; GET /proposals; POST /proposals/{id}/decision |
+| U11 | Local lifecycle | PATCH /enrollments/{id}; POST /enrollments/{id}/safety-hold/release |
+| U12–U13 | Device-only restriction control | No remote enforcement endpoint |
+| U14 | Local encrypted journal | POST /sync only with journal consent |
+| U15 | Offline support and hold | POST /enrollments/{id}/safety-hold/activate; release via dedicated flow |
+| U16 | Local settings | No mandatory HTTP |
+| U17 | Privacy and data rights | POST /consents; POST /me/export; GET /me/export/{id}; POST /me/export/{id}/download; POST /me/export/{id}/redeem; DELETE /me |
+| U18 | Optional cloud account | POST /auth/challenges; POST /auth/verify; POST /auth/enroll; POST /auth/refresh; POST /auth/logout; GET /me/sessions; DELETE /me/sessions/{id} |
+| U19 | Explicit guest import | POST /me/import/preview; POST /me/import/commit |
+| U20 | Entitlement display | Billing provider contract pending; no invented API |
+| U21 | Verified content update | GET /programs/{id}/versions/{version} |
+| U22 | Optional AI | POST /ai/suggest |
+POST /sync/snapshot and POST /sync are background reconciliation boundaries, not mandatory screen navigation. Billing entitlement integration remains an explicit unresolved contract; do not invent endpoints. This inventory checks path existence, not full payload compatibility or runtime execution.
