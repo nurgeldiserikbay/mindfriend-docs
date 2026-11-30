@@ -25,3 +25,14 @@ Retry ciphertext is usable for at most 30 seconds and must be purged within a pr
 
 ## Durable object cleanup
 Before removing an export reference, atomically enqueue its immutable non-reusable object key in artifact_cleanup; queue survives account removal. Register upload intent before external write, fence stale workers, and reconcile orphan objects; never mark verified_deleted_at until storage confirms removal and no outstanding upload can recreate the object. Retry with bounded backoff and alert on persistent failure. Account live purge completion requires all owner cleanup tasks verified; retain minimal receipts only for approved retention, then purge. No direct runtime access. RET-23 crash after enqueue; RET-24 storage deletion retry; RET-25 stale upload after deletion; RET-26 completion blocked by pending cleanup. Executable worker and provider-specific version deletion verification pending.
+
+## Owner purge dependency manifest
+After durable deletion initiation and revocation, use bounded owner-scoped transactions in dependency order:
+1. Invalidate pending_enrollment and auth_challenge by verified identity binding; prevent stale enrollment under the identity lock.
+2. Register all export object references and outstanding upload intents for durable cleanup; invalidate export_token; remove export_job only after durable handoff.
+3. Remove sync_snapshot (cascades items), refresh_retry, refresh_token_history, auth_session.
+4. Remove task_event, task_occurrence, adaptation_proposal, then enrollment.
+5. Remove goal, observation, check_in, journal_entry, consent, terms_acceptance, import_preview, import_provenance, idempotency, sync_change and sync_owner_state.
+6. Remove device, then account. Shared program_version/program_card/content_approval are not owner data and must not be deleted. Audit events require separate approved redaction/retention review.
+7. Preserve deletion_job, deletion_ledger and artifact_cleanup independently of account FK; verify no owner data or pending object cleanup remains before marking live purge complete. Backup expiry is a separate milestone.
+Each batch is idempotent, lease-fenced and scoped by durable job identity; never accept arbitrary owner IDs. The manifest must be checked against every schema migration, including non-FK owner references and external stores. RET-27 dependency order; RET-28 unrelated owner and shared catalog preserved; RET-29 restart after account removal; RET-30 new owner table requires purge manifest review. Actual purge functions and integration tests remain pending.
