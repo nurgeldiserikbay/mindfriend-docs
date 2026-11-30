@@ -183,3 +183,28 @@ BEGIN
  IF EXISTS(SELECT 1 FROM export_token WHERE owner_id=o AND job_id=j) THEN RAISE EXCEPTION 'export token cascade failed'; END IF;
 END $export$;
 ROLLBACK;
+
+BEGIN;
+INSERT INTO account(id,email,status) VALUES ('00000000-0000-0000-0000-000000000001','a@example.invalid','active');
+DO $cleanup$
+DECLARE o uuid := '00000000-0000-0000-0000-000000000001'; j uuid := gen_random_uuid();
+BEGIN
+ INSERT INTO artifact_cleanup(id,owner_id,object_key) VALUES(j,o,'fixture/unique');
+ BEGIN
+ UPDATE artifact_cleanup SET lease_id=gen_random_uuid() WHERE id=j;
+ RAISE EXCEPTION 'partial cleanup lease accepted';
+ EXCEPTION WHEN check_violation THEN NULL; END;
+ BEGIN
+ INSERT INTO artifact_cleanup(id,owner_id,object_key) VALUES(gen_random_uuid(),o,'fixture/unique');
+ RAISE EXCEPTION 'duplicate cleanup object accepted';
+ EXCEPTION WHEN unique_violation THEN NULL; END;
+ UPDATE artifact_cleanup SET lease_id=gen_random_uuid(),worker_id=gen_random_uuid(),lease_until=now()+interval '1 minute' WHERE id=j;
+ BEGIN
+ UPDATE artifact_cleanup SET verified_deleted_at=now() WHERE id=j;
+ RAISE EXCEPTION 'completed cleanup retains lease';
+ EXCEPTION WHEN check_violation THEN NULL; END;
+ DELETE FROM account WHERE id=o;
+ IF NOT EXISTS(SELECT 1 FROM artifact_cleanup WHERE id=j) THEN RAISE EXCEPTION 'cleanup lost on account deletion'; END IF;
+ UPDATE artifact_cleanup SET verified_deleted_at=now(),lease_id=NULL,worker_id=NULL,lease_until=NULL WHERE id=j;
+END $cleanup$;
+ROLLBACK;
