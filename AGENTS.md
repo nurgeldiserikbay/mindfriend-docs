@@ -21,3 +21,6 @@
 Each slice: read normative documents, list unresolved decisions, implement minimal vertical slice, run tests, report exact commands/results/commit and update 07. Never treat proposed defaults or draft exercise content as approved. If contracts disagree, stop affected slice and document resolution; unrelated safe work may continue. No production credentials or real personal data in fixtures.
 
 S4 must not enable cloud traffic until scoped function bodies, retention workers, artifact cleanup and independent recovery ledger are implemented and tested. Draft SQL fixtures do not substitute for concurrent transaction or recovery drills.
+
+## Старт реализации
+Использовать 16 задач из 12-delivery-plan.md как основной backlog и 07-checklist.md как журнал evidence. Начать с S0-01: зафиксировать SHA документации, проверить CI, перечислить неутверждённые ADR и определить безопасный локальный срез. Затем S1-01/S1-02 на синтетических данных. Не включать облако, платежи, AI или принудительные ограничения до соответствующих gate. В отчёте каждой задачи указать ID, изменённые файлы, команды и результаты тестов, commit, блокеры и следующий допустимый шаг. Не считать наличие документации доказательством реализации или внешнего одобрения.
