@@ -21,3 +21,15 @@ Draft. Assets: local journal, observations, account tokens, consent, content sig
 Classify severity; contain affected service or revoke content/credentials; preserve sanitized evidence; assess affected users and legal reporting with counsel; communicate accurately; restore only after verification; record postmortem. Safety and local mode remain available where possible. No promises of continuous monitoring.
 ## Release criteria
 No unresolved critical/high security findings; independent review of authentication, crypto, admin access and restriction adapter. Threat review on architecture change. Specific rate limits, retention, key rotation and notification deadlines require owner/legal/security approval. Tests are specified, not executed.
+
+## Final threat coverage supplement
+| Threat | Required control | Verification references |
+|---|---|---|
+| Cached refresh response after revocation | Live session and current digest checks; bounded encrypted retry | PF-25–31, RET-18–22 |
+| Stale snapshot or malformed sync response | Owner-bound cursor, reset without writes, atomic reconciliation | SYNC39–50 |
+| Concurrent export redemption | Atomic single-use consumption before streaming | PF-32–37 |
+| Orphaned export artifact or stale worker | Durable cleanup queue, fenced leases, verified storage removal | RET-23–30 |
+| Restored credentials or missing deletion events | Independent ledger, contiguous replay barrier, invalidate credentials and leases | DR13–19 |
+| Billing event changes safety state | Separate entitlement boundary; no restriction or hold mutation | BILL13–16 |
+| Stale safety hold release | Epoch/revision check; activation wins; explicit resume | HOLD-01–08 |
+Reference SQL and grants fixtures are supporting evidence only. Before enabling cloud traffic require scoped executable functions, concurrent transaction tests, storage cleanup verification and recovery drills. Before enabling OS enforcement require real-device fail-open tests and policy approval. Before enabling AI require adversarial evaluation and consent checks. No independent security review or runtime penetration test is claimed.
