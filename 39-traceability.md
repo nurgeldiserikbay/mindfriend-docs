@@ -48,3 +48,13 @@ FR-03: OBS-01–10 (23) covers input validation; metric registry specified in 52
 
 ## Executed subset — 2026-11-29
 Baseline d02ab1d991492b1c159b9f347d60869a1153665d, [CI 46295886645](https://github.com/nurgeldiserikbay/mindfriend-docs/actions/runs/46295886645), success. FR-03: eight shared numeric observation fixtures plus SQLite invalid-text fixture; FR-04: PostgreSQL paused-slot uniqueness; FR-09/FR-15: limited owner isolation and privilege assertions (not end-to-end journal/export/deletion tests); FR-02/FR-12/FR-16: prototype navigation smoke checks only. Goal registry fixtures and SQLite snapshot staging constraints also passed. All application scenario IDs remain specified-only unless separately executed; these checks are supporting evidence, not full FR acceptance.
+
+## Cross-cutting cloud acceptance coverage — 2026-11-30
+| Requirement | Additional normative sources | Required scenario groups |
+|---|---|---|
+| FR-01 guest/cloud boundary | 27,38,46,51 | AUTH24–27, PF-17–21, PF-25–31 |
+| FR-03–06, FR-09–11, FR-14 cloud reconciliation | 46,50,51 | SYNC39–50, PF-22–24, RET-04–05, DR07 |
+| FR-09 private journal | 47,50,53 | RET-09, RET-27–30, DR01–07 |
+| FR-15 export/deletion | 50,51,53 | PF-32–37, RET-01–30, DR01–19 |
+| FR-16 content governance | 53 | DR08 plus existing ADM/AA/AF coverage |
+Cross-cutting authentication, retention and recovery scenarios apply to every enabled cloud feature, not just the rows above. These are additional coverage obligations, not executed application tests. Supporting SQL and grants fixtures passed at cd1ce57f2c1f37167e008e246b375478e854870f (CI 46356698923); subsequent documentation baseline 35c6db7423dba6da558fb881f2a57763d7d7c01f passed CI 46358313584. Neither proves runtime behavior. Before each implementation slice, expand scenario groups into individual cases, record exact test paths and evidence, and resolve any missing or ambiguous IDs against their source.
