@@ -159,3 +159,27 @@ BEGIN
  END LOOP;
 END $feed$;
 ROLLBACK;
+
+BEGIN;
+INSERT INTO account(id,email,status) VALUES ('00000000-0000-0000-0000-000000000001','a@example.invalid','active');
+DO $export$
+DECLARE o uuid := '00000000-0000-0000-0000-000000000001'; j uuid := gen_random_uuid(); n timestamptz := now();
+BEGIN
+ BEGIN
+ INSERT INTO export_job(owner_id,id,status,created_at,expires_at) VALUES(o,j,'pending',n,n+interval '25 hours');
+ RAISE EXCEPTION 'excessive artifact lifetime accepted';
+ EXCEPTION WHEN check_violation THEN NULL; END;
+ INSERT INTO export_job(owner_id,id,status,created_at,expires_at,object_key) VALUES(o,j,'completed',n,n+interval '24 hours','fixture');
+ BEGIN
+ INSERT INTO export_token(digest,owner_id,job_id,created_at,expires_at) VALUES(decode('01','hex'),o,j,n,n+interval '301 seconds');
+ RAISE EXCEPTION 'excessive token lifetime accepted';
+ EXCEPTION WHEN check_violation THEN NULL; END;
+ INSERT INTO export_token(digest,owner_id,job_id,created_at,expires_at) VALUES(decode('01','hex'),o,j,n,n+interval '5 minutes');
+ BEGIN
+ UPDATE export_token SET consumed_at=expires_at WHERE digest=decode('01','hex');
+ RAISE EXCEPTION 'expired consumption accepted';
+ EXCEPTION WHEN check_violation THEN NULL; END;
+ DELETE FROM export_job WHERE owner_id=o AND id=j;
+ IF EXISTS(SELECT 1 FROM export_token WHERE owner_id=o AND job_id=j) THEN RAISE EXCEPTION 'export token cascade failed'; END IF;
+END $export$;
+ROLLBACK;
