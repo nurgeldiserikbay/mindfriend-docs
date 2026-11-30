@@ -302,3 +302,18 @@ CREATE TABLE refresh_retry (
 ALTER TABLE refresh_retry ENABLE ROW LEVEL SECURITY;
 ALTER TABLE refresh_retry FORCE ROW LEVEL SECURITY;
 CREATE POLICY owner_scope ON refresh_retry USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
+
+-- Durable artifact cleanup survives account and export-job removal.
+CREATE TABLE artifact_cleanup (
+ id uuid PRIMARY KEY, owner_id uuid NOT NULL, object_key text NOT NULL UNIQUE,
+ created_at timestamptz NOT NULL DEFAULT now(), next_attempt_at timestamptz NOT NULL DEFAULT now(),
+ attempts integer NOT NULL DEFAULT 0 CHECK(attempts>=0),
+ lease_id uuid, lease_until timestamptz, worker_id uuid, verified_deleted_at timestamptz,
+ CHECK ((lease_id IS NULL AND lease_until IS NULL AND worker_id IS NULL) OR
+        (lease_id IS NOT NULL AND lease_until IS NOT NULL AND worker_id IS NOT NULL)),
+ CHECK (verified_deleted_at IS NULL OR (verified_deleted_at>=created_at AND lease_id IS NULL))
+);
+CREATE INDEX artifact_cleanup_claim ON artifact_cleanup(next_attempt_at,lease_until) WHERE verified_deleted_at IS NULL;
+ALTER TABLE artifact_cleanup ENABLE ROW LEVEL SECURITY;
+ALTER TABLE artifact_cleanup FORCE ROW LEVEL SECURITY;
+-- No runtime policy or direct grant; scoped worker functions pending.
