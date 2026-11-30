@@ -56,3 +56,16 @@
 - [ ] Owner accepts ADRs and weighted gates in 19 with evidence.
 - [ ] Independent clinical/legal/locale/device approvals before relevant release.
 Documentation presence is not gate acceptance; all implementation gates remain open until actual evidence. Earlier approximate percentages are not formal gate scores.
+
+## Final handoff inventory — 2026-11-30
+- [x] 24 business rules with individual acceptance cases (20).
+- [x] 22 mobile screens, 32 UX scenarios and screen/API inventory (30).
+- [x] Updated threat coverage and optional billing boundary (33,32).
+- [x] Dependency-ordered 16-task implementation backlog (12).
+- [x] Agent instructions cover documents 01–53 (AGENTS).
+- [x] Explicit FR scenario mapping and cloud supplements (39); semantic completeness remains subject to reviewer verification.
+- [ ] Owner approves scope and proposed ADRs; independent reviews remain open.
+- [ ] Execute application tests, privileged functions, recovery drills and device/accessibility checks during implementation.
+- [ ] Approve billing provider, pricing and retention before enabling paid flows.
+Latest observed CI: [run 46373133073](https://github.com/nurgeldiserikbay/mindfriend-docs/actions/runs/46373133073), commit `6fe1924d1fe3d994c5d0eb4c4cee2e9b48e7f8b7`, conclusion success. This is a baseline record, not validation of subsequent commits.
+Start with S0-01 in 12; do not mark Gate 1–4 complete on documentation evidence. Synthetic local development may proceed where no unresolved decision affects the slice. Public release and affected features remain blocked until their respective gates are accepted.
