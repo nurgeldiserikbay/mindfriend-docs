@@ -30,7 +30,7 @@
 ## Gate 3 — облако/контент
 - [ ] Auth/session, owner isolation, optional sync. Partial: back [#1](https://github.com/nurgeldiserikbay/mindfriend-back/pull/1)–[#3](https://github.com/nurgeldiserikbay/mindfriend-back/pull/3), [#6](https://github.com/nurgeldiserikbay/mindfriend-back/pull/6) with PostgreSQL integration tests in CI; not deployed, client not connected, e-mail provider pending.
 - [ ] Tombstone deletion, consent revoke, export. Partial: back [#4](https://github.com/nurgeldiserikbay/mindfriend-back/pull/4), [#5](https://github.com/nurgeldiserikbay/mindfriend-back/pull/5) (export, deletion, retention purge, deletion ledger, restore gate); object storage, ledger storage and retention values are owner decisions; restore drill not run on real infrastructure.
-- [ ] Admin clinical review + audit; migration tests.
+- [ ] Admin clinical review + audit; migration tests. Partial: admin [#1](https://github.com/nurgeldiserikbay/mindfriend-admin/pull/1)–[#4](https://github.com/nurgeldiserikbay/mindfriend-admin/pull/4) (WebAuthn sign-in with step-up, dual-control roles and enrollment, content workflow with independent review and publish, signed catalog, audit, web client), back [#7](https://github.com/nurgeldiserikbay/mindfriend-back/pull/7) (signed catalog import, rollback protection), front [#10](https://github.com/nurgeldiserikbay/mindfriend-front/pull/10) (release verification, revocation stops tasks); PostgreSQL and widget tests in CI. Not deployed; signing key custody, admin domain and qualified reviewers are owner decisions.
 - [ ] AI gateway optional, no privileged actions, red-team eval.
 
 ## Gate 4 — пилот/релиз
@@ -95,3 +95,4 @@ Not done in S0–S2, by plan: S3 hold UI and release flow, verified crisis resou
 - [ ] Owner accepts proposed ADR-24–28 (40).
 - [ ] Contract gaps C24–C28 (36) resolved in shared contracts.
 - [ ] Contract gaps C29–C45 (36) found while building S3–S4 resolved in shared contracts (OpenAPI, reference DDL, 47, 53).
+- [ ] Contract gaps C46–C63 (36) found while building S5 resolved in shared contracts (admin OpenAPI, reference DDL, 31, 37, 48).

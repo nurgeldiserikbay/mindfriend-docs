@@ -47,6 +47,24 @@ Status: partial review, not release approval. Reviewed 26-storage-contract, 28-l
 | C43 | `recovery_state` (generation, ledger watermark) absent from reference DDL | back [#5](https://github.com/nurgeldiserikbay/mindfriend-back/pull/5) migration 0007; 53 alignment pending |
 | C44 | Server pause/stop/hold do not specify task occurrence cancellation (23) | back [#6](https://github.com/nurgeldiserikbay/mindfriend-back/pull/6): no cascade, client syncs its own events; owner decision pending |
 | C45 | Offline client cannot name an unseen event when correcting it | back #6: `task_event.id = operation_id`; reference DDL alignment pending |
+| C46 | `POST /admins` and `GET /auth/session` absent from admin OpenAPI 0.3 | admin [#1](https://github.com/nurgeldiserikbay/mindfriend-admin/pull/1); OpenAPI alignment pending |
+| C47 | `admin_challenge.admin_id` must be nullable (no e-mail enumeration) and needs `session_id`, `created_at` | admin #1 migration 0001; reference DDL alignment pending |
+| C48 | `admin_session` lacks CSRF digest; `admin_identity` lacks `suspended_at`, `created_by` | admin #1; reference DDL alignment pending |
+| C49 | Bootstrap needs a proposer-less `bootstrap` purpose and a `bootstrap_state` record (AF-14) | admin #1; 48 alignment pending |
+| C50 | `admin_factor.credential_id` stored as WebAuthn base64url text, plus `transports` | admin #1; reference DDL alignment pending |
+| C51 | `admin_audit` has no reason code for denied attempts | admin #1; reference DDL alignment pending |
+| C52 | `GET /drafts/{id}`, `GET /admins`, `POST /admins/{id}/suspend` absent from admin OpenAPI 0.3 | admin [#2](https://github.com/nurgeldiserikbay/mindfriend-admin/pull/2); OpenAPI alignment pending |
+| C53 | Reviewer qualification per review type and locale has no table or API (31) | admin #2 `reviewer_qualification`; contract alignment pending |
+| C54 | Restoring a suspended admin needs a dual-control operation | open: not built |
+| C55 | Support ticket intake from the user API unspecified; no ticket table in reference DDL | admin #2 tables only; intake API decision pending |
+| C56 | Draft content is title + card ids; no admin schema for card bodies or the safety resource directory (A10, ADM11) | open: content model decision pending |
+| C57 | `GET /audit` `actorId` must be nullable (failed logins) | admin #2; OpenAPI alignment pending |
+| C58 | `revision_review` FK cannot coexist with in-place revision bumps | admin #2 stores revision + hash per review; DDL alignment pending |
+| C59 | Signed catalog release format, sequence, key id and client `catalog_state` not in contracts | admin [#3](https://github.com/nurgeldiserikbay/mindfriend-admin/pull/3), front [#10](https://github.com/nurgeldiserikbay/mindfriend-front/pull/10); contract alignment pending |
+| C60 | Catalog carries card ids but no card bodies; card instruction endpoint needs a body format (C56) | back [#7](https://github.com/nurgeldiserikbay/mindfriend-back/pull/7); open with C56 |
+| C61 | `program_version` needs `title` and the catalog sequence that set it | back #7 migration 0009; DDL alignment pending |
+| C62 | No endpoint lists pending role, invitation or recovery proposals; ids passed out of band | admin [#4](https://github.com/nurgeldiserikbay/mindfriend-admin/pull/4); API decision pending |
+| C63 | No endpoint returns an existing session's CSRF token, so reload means a new sign-in | admin #4: intended under 37 (no tokens in browser storage); record in 37 |
 ## Closure
 Each finding requires linked changed files, positive and negative tests, reviewer and commit. SQL edits alone do not count as executed tests. No production data or deployment. Clinical, legal and device approvals remain independent gates.
 
