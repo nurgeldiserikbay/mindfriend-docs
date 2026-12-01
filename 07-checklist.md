@@ -14,12 +14,12 @@
 - [ ] Android/iOS permissions and blocker spike с устройствами.
 
 ## Gate 1 — локальный MVP
-- [ ] Flutter app shell, onboarding и guest mode.
-- [ ] Локальные immutable программы и упражнения.
-- [ ] Task scheduler + states + idempotent events + DST.
-- [ ] Journal, check-ins, weekly review, адаптация с подтверждением.
-- [ ] Offline SOS, notifications, локальная privacy.
-- [ ] Unit/widget/integration accessibility tests.
+- [x] Flutter app shell, onboarding и guest mode. Evidence: front [#1](https://github.com/nurgeldiserikbay/mindfriend-front/pull/1), [#2](https://github.com/nurgeldiserikbay/mindfriend-front/pull/2); host tests only, device spike pending (ADR-24).
+- [x] Локальные immutable программы и упражнения (draft content, not clinically approved). Evidence: front [#3](https://github.com/nurgeldiserikbay/mindfriend-front/pull/3).
+- [x] Task scheduler + states + idempotent events + DST. Evidence: front [#3](https://github.com/nurgeldiserikbay/mindfriend-front/pull/3), [#4](https://github.com/nurgeldiserikbay/mindfriend-front/pull/4).
+- [x] Journal, check-ins, weekly review, адаптация с подтверждением. Evidence: front [#5](https://github.com/nurgeldiserikbay/mindfriend-front/pull/5), [#6](https://github.com/nurgeldiserikbay/mindfriend-front/pull/6); export of artifacts (ART-05) and journal sync consent wait for U17/S4.
+- [ ] Offline SOS, notifications, локальная privacy. Partial: generic emergency text without numbers (U15), reminder selection logic without OS scheduling; hold UI, privacy screen and verified resources are S3.
+- [ ] Unit/widget/integration accessibility tests. Partial: unit and widget tests (incl. 200% text scale, semantics) run in front CI; device integration and TalkBack audit pending.
 
 ## Gate 2 — digital habits
 - [ ] Android usage access и статистика с coverage.
@@ -78,3 +78,19 @@ Start with S0-01 in 12; do not mark Gate 1–4 complete on documentation evidenc
 - [x] Completion artifacts moved to encrypted journal (22); reminder mode defined (25); 1-task/day wording aligned (01,03,04); 10 marked as non-authoritative.
 - [ ] Owner approves ADR-21–23 and the local-core ADR subset; clinical reviewer approves signal and resource copy; verified crisis contacts recorded.
 Contract checks run locally on this branch: validate_contracts.py PASS (incl. 8 new fixtures); PostgreSQL 16 user/admin/invariants/grants PASS. CI run on the PR is the authoritative evidence.
+
+## Implementation S0–S2 — mindfriend-front, 2026-12-01
+Docs pinned at `6f2aef3`. Flutter 3.50.1 / Dart 3.14. Every PR ran `flutter analyze` and `flutter test` in front CI (`.github/workflows/ci.yml`). Evidence is host-only: no device, OEM or accessibility audit was run.
+
+| Stage | PR | Merge | Scope | Tests |
+|---|---|---|---|---|
+| S0-01 + S1-01 | front #1 | a6525c3 | Pinned SHA, interim decisions (`docs/s0-baseline.md`), shell, RU/KK/EN l10n, 4-tab navigation, generic U15 | widget, ARB parity, text scale |
+| S1-02 | front #2 | ba6c4cc | Guest workspace, encrypted SQLite (sqlite3mc), forward migrations with checksums, U01/U02/underage exit | L02, L04, L05, L06, L07, migration negatives |
+| S2-01 | front #3 | d050908 | Versioned draft catalog 5×12, deterministic scheduler, program choice, baseline (U03/U04/U05) | ENG-01..06, BR-T01..06, DST gap/overlap |
+| S2-02 | front #4 | 628b0d4 | Task events with idempotency and revisions, reschedule, pause/resume/stop, daily cap, reminder selection, calendar | IT/BR-T idempotency, stale revision, cap, quiet hours |
+| S2-03 | front #5 | caeb892 | Completion, baseline comparison, check-ins, weekly review (54 mapping), proposals with base revision and expiry | ENG-07..12, WR-01..05, MET-06/07, OBS-03/04/06/10, BR-T07/T08/T18, PER-02/03/10/14, SIG-04 |
+| S2-04 | front #6 | 12f0fef | Encrypted journal (U14), task artifacts, manual observations | ART-01..04, MET-01, lost-key lock, UX16 |
+
+Not done in S0–S2, by plan: S3 hold UI and release flow, verified crisis resources, OS notification scheduling, privacy screen and export (ART-05); S4 cloud. Interim answers to open owner questions are recorded in front `docs/s0-baseline.md`: after card 12 → maintenance, no new cards; crisis numbers dev build only; KK/EN copy needs native review.
+- [ ] Owner accepts proposed ADR-24–28 (40).
+- [ ] Contract gaps C24–C28 (36) resolved in shared contracts.
