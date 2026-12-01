@@ -1,6 +1,6 @@
 -- Run only in disposable contract database after postgres-draft.sql.
 BEGIN;
-INSERT INTO account(id,email,status) VALUES ('00000000-0000-0000-0000-000000000001','a@example.invalid','active'),('00000000-0000-0000-0000-000000000002','b@example.invalid','active');
+INSERT INTO account(id,email_digest,email_ciphertext,status) VALUES ('00000000-0000-0000-0000-000000000001',decode(md5('a@example.invalid'),'hex'),decode('00','hex'),'active'),('00000000-0000-0000-0000-000000000002',decode(md5('b@example.invalid'),'hex'),decode('00','hex'),'active');
 INSERT INTO program_version VALUES ('p','1','ru','hash','approved',now()+interval '1 day');
 INSERT INTO program_card VALUES ('p','1','ru','c','hash');
 CREATE ROLE contract_runtime NOLOGIN;
@@ -46,7 +46,7 @@ ROLLBACK;
 
 -- Goal registry parity with SQLite fixtures.
 BEGIN;
-INSERT INTO account(id,email,status) VALUES ('00000000-0000-0000-0000-000000000001','a@example.invalid','active');
+INSERT INTO account(id,email_digest,email_ciphertext,status) VALUES ('00000000-0000-0000-0000-000000000001',decode(md5('a@example.invalid'),'hex'),decode('00','hex'),'active');
 DO $$
 DECLARE r record; accepted boolean;
 BEGIN
@@ -63,7 +63,7 @@ ROLLBACK;
 
 -- Observation parity with SQLite (numeric type errors are handled at API boundary).
 BEGIN;
-INSERT INTO account(id,email,status) VALUES ('00000000-0000-0000-0000-000000000001','a@example.invalid','active');
+INSERT INTO account(id,email_digest,email_ciphertext,status) VALUES ('00000000-0000-0000-0000-000000000001',decode(md5('a@example.invalid'),'hex'),decode('00','hex'),'active');
 DO $obs$
 DECLARE r record; accepted boolean;
 BEGIN
@@ -90,7 +90,7 @@ ROLLBACK;
 
 -- Refresh retry storage constraints, not execution of rotation functions.
 BEGIN;
-INSERT INTO account(id,email,status) VALUES ('00000000-0000-0000-0000-000000000001','a@example.invalid','active');
+INSERT INTO account(id,email_digest,email_ciphertext,status) VALUES ('00000000-0000-0000-0000-000000000001',decode(md5('a@example.invalid'),'hex'),decode('00','hex'),'active');
 INSERT INTO device(owner_id,id) VALUES ('00000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001');
 DO $retry$
 DECLARE o uuid := '00000000-0000-0000-0000-000000000001'; d uuid := '10000000-0000-0000-0000-000000000001'; s uuid := gen_random_uuid(); t uuid := gen_random_uuid(); n timestamptz := now();
@@ -118,7 +118,7 @@ ROLLBACK;
 
 -- Snapshot projection allowlist and payload shape.
 BEGIN;
-INSERT INTO account(id,email,status) VALUES ('00000000-0000-0000-0000-000000000001','a@example.invalid','active');
+INSERT INTO account(id,email_digest,email_ciphertext,status) VALUES ('00000000-0000-0000-0000-000000000001',decode(md5('a@example.invalid'),'hex'),decode('00','hex'),'active');
 INSERT INTO device(owner_id,id) VALUES ('00000000-0000-0000-0000-000000000001','10000000-0000-0000-0000-000000000001');
 DO $snapshot$
 DECLARE o uuid := '00000000-0000-0000-0000-000000000001'; s uuid := gen_random_uuid(); k text; i bigint := 0;
@@ -144,7 +144,7 @@ END $snapshot$;
 ROLLBACK;
 
 BEGIN;
-INSERT INTO account(id,email,status) VALUES ('00000000-0000-0000-0000-000000000001','a@example.invalid','active');
+INSERT INTO account(id,email_digest,email_ciphertext,status) VALUES ('00000000-0000-0000-0000-000000000001',decode(md5('a@example.invalid'),'hex'),decode('00','hex'),'active');
 DO $feed$
 DECLARE o uuid := '00000000-0000-0000-0000-000000000001'; k text;
 BEGIN
@@ -161,7 +161,7 @@ END $feed$;
 ROLLBACK;
 
 BEGIN;
-INSERT INTO account(id,email,status) VALUES ('00000000-0000-0000-0000-000000000001','a@example.invalid','active');
+INSERT INTO account(id,email_digest,email_ciphertext,status) VALUES ('00000000-0000-0000-0000-000000000001',decode(md5('a@example.invalid'),'hex'),decode('00','hex'),'active');
 DO $export$
 DECLARE o uuid := '00000000-0000-0000-0000-000000000001'; j uuid := gen_random_uuid(); n timestamptz := now();
 BEGIN
@@ -169,12 +169,12 @@ BEGIN
  INSERT INTO export_job(owner_id,id,status,created_at,expires_at) VALUES(o,j,'pending',n,n+interval '25 hours');
  RAISE EXCEPTION 'excessive artifact lifetime accepted';
  EXCEPTION WHEN check_violation THEN NULL; END;
- INSERT INTO export_job(owner_id,id,status,created_at,expires_at,object_key) VALUES(o,j,'completed',n,n+interval '24 hours','fixture');
+ INSERT INTO export_job(owner_id,id,status,created_at,expires_at,object_key,artifact_digest,artifact_size,completed_at) VALUES(o,j,'completed',n,n+interval '24 hours','fixture',decode('05','hex'),1,n);
  BEGIN
- INSERT INTO export_token(digest,owner_id,job_id,created_at,expires_at) VALUES(decode('01','hex'),o,j,n,n+interval '301 seconds');
+ INSERT INTO export_token(digest,owner_id,job_id,session_id,device_id,key_digest,request_digest,result_ciphertext,created_at,expires_at) VALUES(decode('01','hex'),o,j,gen_random_uuid(),gen_random_uuid(),decode('02','hex'),decode('03','hex'),decode('04','hex'),n,n+interval '301 seconds');
  RAISE EXCEPTION 'excessive token lifetime accepted';
  EXCEPTION WHEN check_violation THEN NULL; END;
- INSERT INTO export_token(digest,owner_id,job_id,created_at,expires_at) VALUES(decode('01','hex'),o,j,n,n+interval '5 minutes');
+ INSERT INTO export_token(digest,owner_id,job_id,session_id,device_id,key_digest,request_digest,result_ciphertext,created_at,expires_at) VALUES(decode('01','hex'),o,j,gen_random_uuid(),gen_random_uuid(),decode('02','hex'),decode('03','hex'),decode('04','hex'),n,n+interval '5 minutes');
  BEGIN
  UPDATE export_token SET consumed_at=expires_at WHERE digest=decode('01','hex');
  RAISE EXCEPTION 'expired consumption accepted';
@@ -185,7 +185,7 @@ END $export$;
 ROLLBACK;
 
 BEGIN;
-INSERT INTO account(id,email,status) VALUES ('00000000-0000-0000-0000-000000000001','a@example.invalid','active');
+INSERT INTO account(id,email_digest,email_ciphertext,status) VALUES ('00000000-0000-0000-0000-000000000001',decode(md5('a@example.invalid'),'hex'),decode('00','hex'),'active');
 DO $cleanup$
 DECLARE o uuid := '00000000-0000-0000-0000-000000000001'; j uuid := gen_random_uuid();
 BEGIN

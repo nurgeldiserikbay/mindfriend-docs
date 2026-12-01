@@ -26,45 +26,50 @@ Status: partial review, not release approval. Reviewed 26-storage-contract, 28-l
 | C22 | No storage for offline crisis resources | specified in 55; SQLite `safety_resource` + fixtures added; verified contacts pending |
 | C23 | Restriction `reminder` mode undefined | defined in 25 as schedule-only local notification |
 | C24 | Plan settings (stage, task cap 0–3, availability window, quiet hours, start and baseline dates, plan revision) and lifecycle transitions have no shared entity | front stores them in app-only `enrollment_plan` and `enrollment_transition` (migration V2); OpenAPI/PostgreSQL alignment pending before S4 sync |
-| C25 | Resume target after pause (doc 20 "resume to prior state") not stored | front adds `enrollment_plan.paused_from` (migration V3); contract alignment pending |
+| C25 | Resume target after pause (doc 20 "resume to prior state") not stored | front migration V3 `paused_from`; back 0008; PostgreSQL draft aligned (docs #5); `EnrollmentView` still omits it |
 | C26 | 52 lists two P05 check-ins (`perceived_tension`, `perceived_functioning`); catalog field `check_in_measure` holds one | front asks only `perceived_tension`; catalog/schema decision pending |
 | C27 | Proposal expiry and review "adequate coverage" thresholds unspecified (44) | front uses 7-day expiry and "≥1 check-in or ≥1 ended task in 7 days"; owner decision pending |
 | C28 | Manual observation scope hash for P01 `screen_minutes` undefined without app selection | front uses `manual:<metric>`; to be revisited with restriction scope (25) |
 | C29 | `restriction_rule` has no schedule, time zone or end-reminder choice | front [#9](https://github.com/nurgeldiserikbay/mindfriend-front/pull/9) migration V5 `restriction_rule.schedule` + `rule_reminder_job`; shared contract alignment pending |
-| C30 | `account.email` stored in plaintext | back [#1](https://github.com/nurgeldiserikbay/mindfriend-back/pull/1): `email_digest` (unique) + `email_ciphertext`; reference DDL alignment pending |
-| C31 | `auth_challenge` lacks e-mail ciphertext and creation time for delivery and cooldown | back #1 adds both; reference DDL alignment pending |
-| C32 | Exact retry of challenge/verify/enroll (AUTH-24..27) has no storage; draft covered refresh only | back #1 `auth_replay`; reference DDL alignment pending |
+| C30 | `account.email` stored in plaintext | back [#1](https://github.com/nurgeldiserikbay/mindfriend-back/pull/1) `email_digest` + `email_ciphertext`; aligned in `contracts/` (docs #5) |
+| C31 | `auth_challenge` lacks e-mail ciphertext and creation time for delivery and cooldown | back #1; aligned in `contracts/` (docs #5) |
+| C32 | Exact retry of challenge/verify/enroll (AUTH-24..27) has no storage; draft covered refresh only | back #1 `auth_replay`; aligned in `contracts/` (docs #5) |
 | C33 | Access token format unspecified (27) | back #1 uses HS256 with `sub`, `sid`, `did`, 10 min; owner/ADR acceptance pending |
-| C34 | `consent` has no stable id for Ack and change feed | back [#2](https://github.com/nurgeldiserikbay/mindfriend-back/pull/2) adds `id`; OpenAPI alignment pending |
+| C34 | `consent` has no stable id for Ack and change feed | back [#2](https://github.com/nurgeldiserikbay/mindfriend-back/pull/2) `id`; `Ack` already carried it; PostgreSQL draft aligned in `contracts/` (docs #5) |
 | C35 | No delete operation for observation, check-in, goal, journal; tombstones only from account deletion | open: needs API decision |
-| C36 | Batch `Idempotency-Key` on `/sync` redundant with per-operation ids | back #2 validates the header only; OpenAPI clarification pending |
-| C37 | Import commit returns only `Success`; client cannot learn server ids | back [#3](https://github.com/nurgeldiserikbay/mindfriend-back/pull/3) keeps local ids when free, provenance stores mapping; OpenAPI alignment pending |
-| C38 | Enrollment import records need `timezone`, `locale` absent from `EnrollmentView` | back #3 adds them at record level; OpenAPI alignment pending |
-| C39 | `export_job` lacks consent revisions, artifact digest/size, completion, failure, idempotency digest | back [#4](https://github.com/nurgeldiserikbay/mindfriend-back/pull/4) migration 0006; reference DDL alignment pending |
-| C40 | `export_token` lacks session, device, key and request digests and sealed issuance result for replay | back #4; reference DDL alignment pending |
-| C41 | `artifact_cleanup` lacks job id and upload deadline; `deletion_job` lacks request key digest | back #4; reference DDL alignment pending |
-| C42 | Export/deletion function owners and worker logins not named in 47 | back #4 `mf_fn_export`, `mf_fn_deletion`, two worker logins; 47 update pending |
-| C43 | `recovery_state` (generation, ledger watermark) absent from reference DDL | back [#5](https://github.com/nurgeldiserikbay/mindfriend-back/pull/5) migration 0007; 53 alignment pending |
+| C36 | Batch `Idempotency-Key` on `/sync` redundant with per-operation ids | back #2 validates the header only; OpenAPI `/sync` description aligned in `contracts/` (docs #5) |
+| C37 | Import commit returns only `Success`; client cannot learn server ids | back [#3](https://github.com/nurgeldiserikbay/mindfriend-back/pull/3) keeps local ids when free, provenance stores the mapping, ids reach the client through the feed; aligned in `contracts/` (docs #5) |
+| C38 | Enrollment import records need `timezone`, `locale` absent from `EnrollmentView` | back #3 record-level `timezone`, `locale`; aligned in `contracts/` (docs #5) |
+| C39 | `export_job` lacks consent revisions, artifact digest/size, completion, failure, idempotency digest | back [#4](https://github.com/nurgeldiserikbay/mindfriend-back/pull/4) migration 0006; aligned in `contracts/` (docs #5) |
+| C40 | `export_token` lacks session, device, key and request digests and sealed issuance result for replay | back #4; aligned in `contracts/` (docs #5) |
+| C41 | `artifact_cleanup` lacks job id and upload deadline; `deletion_job` lacks request key digest | back #4; aligned in `contracts/` (docs #5) |
+| C42 | Export/deletion function owners and worker logins not named in 47 | back #4 `mf_fn_export`, `mf_fn_deletion`, two worker logins; recorded in 47 (docs #5) |
+| C43 | `recovery_state` (generation, ledger watermark) absent from reference DDL | back [#5](https://github.com/nurgeldiserikbay/mindfriend-back/pull/5) migration 0007; aligned in `contracts/` (docs #5) |
 | C44 | Server pause/stop/hold do not specify task occurrence cancellation (23) | back [#6](https://github.com/nurgeldiserikbay/mindfriend-back/pull/6): no cascade, client syncs its own events; owner decision pending |
-| C45 | Offline client cannot name an unseen event when correcting it | back #6: `task_event.id = operation_id`; reference DDL alignment pending |
-| C46 | `POST /admins` and `GET /auth/session` absent from admin OpenAPI 0.3 | admin [#1](https://github.com/nurgeldiserikbay/mindfriend-admin/pull/1); OpenAPI alignment pending |
-| C47 | `admin_challenge.admin_id` must be nullable (no e-mail enumeration) and needs `session_id`, `created_at` | admin #1 migration 0001; reference DDL alignment pending |
-| C48 | `admin_session` lacks CSRF digest; `admin_identity` lacks `suspended_at`, `created_by` | admin #1; reference DDL alignment pending |
-| C49 | Bootstrap needs a proposer-less `bootstrap` purpose and a `bootstrap_state` record (AF-14) | admin #1; 48 alignment pending |
-| C50 | `admin_factor.credential_id` stored as WebAuthn base64url text, plus `transports` | admin #1; reference DDL alignment pending |
-| C51 | `admin_audit` has no reason code for denied attempts | admin #1; reference DDL alignment pending |
-| C52 | `GET /drafts/{id}`, `GET /admins`, `POST /admins/{id}/suspend` absent from admin OpenAPI 0.3 | admin [#2](https://github.com/nurgeldiserikbay/mindfriend-admin/pull/2); OpenAPI alignment pending |
-| C53 | Reviewer qualification per review type and locale has no table or API (31) | admin #2 `reviewer_qualification`; contract alignment pending |
+| C45 | Offline client cannot name an unseen event when correcting it | back #6 `task_event.id = operation_id`; aligned in `contracts/` (docs #5) |
+| C46 | `POST /admins` and `GET /auth/session` absent from admin OpenAPI 0.3 | admin [#1](https://github.com/nurgeldiserikbay/mindfriend-admin/pull/1); aligned in `contracts/` (docs #5) |
+| C47 | `admin_challenge.admin_id` must be nullable (no e-mail enumeration) and needs `session_id`, `created_at` | admin #1; aligned in `contracts/` (docs #5) |
+| C48 | `admin_session` lacks CSRF digest; `admin_identity` lacks `suspended_at`, `created_by` | admin #1; aligned in `contracts/` (docs #5) |
+| C49 | Bootstrap needs a proposer-less `bootstrap` purpose and a `bootstrap_state` record (AF-14) | admin #1; aligned in `contracts/` (docs #5) |
+| C50 | `admin_factor.credential_id` stored as WebAuthn base64url text, plus `transports` | admin #1; aligned in `contracts/` (docs #5) |
+| C51 | `admin_audit` has no reason code for denied attempts | admin #1; aligned in `contracts/` (docs #5) |
+| C52 | `GET /drafts/{id}`, `GET /admins`, `POST /admins/{id}/suspend` absent from admin OpenAPI 0.3 | admin [#2](https://github.com/nurgeldiserikbay/mindfriend-admin/pull/2); aligned in `contracts/` (docs #5) |
+| C53 | Reviewer qualification per review type and locale has no table or API (31) | admin #2 `reviewer_qualification`; aligned in `contracts/` (docs #5); doc 31 text pending |
 | C54 | Restoring a suspended admin needs a dual-control operation | open: not built |
 | C55 | Support ticket intake from the user API unspecified; no ticket table in reference DDL | admin #2 tables only; intake API decision pending |
 | C56 | Draft content is title + card ids; no admin schema for card bodies or the safety resource directory (A10, ADM11) | open: content model decision pending |
-| C57 | `GET /audit` `actorId` must be nullable (failed logins) | admin #2; OpenAPI alignment pending |
-| C58 | `revision_review` FK cannot coexist with in-place revision bumps | admin #2 stores revision + hash per review; DDL alignment pending |
-| C59 | Signed catalog release format, sequence, key id and client `catalog_state` not in contracts | admin [#3](https://github.com/nurgeldiserikbay/mindfriend-admin/pull/3), front [#10](https://github.com/nurgeldiserikbay/mindfriend-front/pull/10); contract alignment pending |
+| C57 | `GET /audit` `actorId` must be nullable (failed logins) | admin #2; aligned in `contracts/` (docs #5) |
+| C58 | `revision_review` FK cannot coexist with in-place revision bumps | admin #2 stores revision + hash per review; aligned in `contracts/` (docs #5) |
+| C59 | Signed catalog release format, sequence, key id and client `catalog_state` not in contracts | admin [#3](https://github.com/nurgeldiserikbay/mindfriend-admin/pull/3), back #7, front #10/#15; release table and `GET /catalog` aligned in `contracts/` (docs #5); pinned production keys are an owner decision (INF07) |
 | C60 | Catalog carries card ids but no card bodies; card instruction endpoint needs a body format (C56) | back [#7](https://github.com/nurgeldiserikbay/mindfriend-back/pull/7); open with C56 |
-| C61 | `program_version` needs `title` and the catalog sequence that set it | back #7 migration 0009; DDL alignment pending |
+| C61 | `program_version` needs `title` and the catalog sequence that set it | back #7 migration 0009; aligned in `contracts/` (docs #5) |
 | C62 | No endpoint lists pending role, invitation or recovery proposals; ids passed out of band | admin [#4](https://github.com/nurgeldiserikbay/mindfriend-admin/pull/4); API decision pending |
-| C63 | No endpoint returns an existing session's CSRF token, so reload means a new sign-in | admin #4: intended under 37 (no tokens in browser storage); record in 37 |
+| C63 | No endpoint returns an existing session's CSRF token, so reload means a new sign-in | admin #4: intended under 37 (no tokens in browser storage); recorded in 37 (docs #5) |
+| C64 | `POST /enrollments` and `taskCreate` are in the contract but not in the cloud service, so enrollments and tasks cannot reach an account and safety-hold dispatch has nothing to address | front S4-05 syncs observations and check-ins only and keeps enrollments, tasks and hold local; back slice needed |
+| C65 | Recent authentication (export, deletion, session revoke) has no step-up endpoint on the user API | front S4-05d signs in again by code for the same account and ends the previous session; dedicated step-up is an API decision |
+| C66 | Journal sync across devices needs a shared journal key scheme | front excludes journal from sync and import until ADR-28 is decided |
+| C67 | Client-only tables: `sync_shadow` (SQLite V7) and the account binding of a local workspace are not in the SQLite draft | front S4-05b; SQLite draft alignment pending |
+| C68 | Deletion ledger must exist before traffic; absence is treated as loss and deletion returns 503 | back `FileDeletionLedger.init` is a deployment step; record in 34/53 with the production ledger provider (owner decision) |
 ## Closure
 Each finding requires linked changed files, positive and negative tests, reviewer and commit. SQL edits alone do not count as executed tests. No production data or deployment. Clinical, legal and device approvals remain independent gates.
 

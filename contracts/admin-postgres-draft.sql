@@ -19,3 +19,51 @@ CREATE TABLE factor_enrollment_proposal(id uuid PRIMARY KEY, target_id uuid NOT 
 CREATE TABLE factor_enrollment_credential(id uuid PRIMARY KEY, proposal_id uuid NOT NULL UNIQUE REFERENCES factor_enrollment_proposal, digest bytea NOT NULL UNIQUE, expires_at timestamptz NOT NULL, consumed_at timestamptz);
 ALTER TABLE admin_challenge ADD COLUMN enrollment_credential_id uuid REFERENCES factor_enrollment_credential;
 -- Transaction must verify proposal approval, target binding, current role and single consumption; no raw credential stored.
+
+-- ---------------------------------------------------------------------------
+-- Implementation alignment (36 C47–C51, C53, C58, C59): what the admin
+-- service added (mindfriend-admin api/migrations 0001–0003).
+-- C47: no e-mail enumeration (challenge before identity is known), step-up bound to a session.
+ALTER TABLE admin_challenge ALTER COLUMN admin_id DROP NOT NULL,
+ ADD COLUMN session_id uuid REFERENCES admin_session,
+ ADD COLUMN created_at timestamptz NOT NULL DEFAULT now(),
+ ADD CONSTRAINT admin_challenge_step_up_session CHECK(purpose <> 'step_up' OR session_id IS NOT NULL),
+ ADD CONSTRAINT admin_challenge_register_admin CHECK(purpose <> 'register' OR admin_id IS NOT NULL);
+-- C48: CSRF digest per session; suspension and creator on the identity.
+ALTER TABLE admin_session ADD COLUMN csrf_digest bytea NOT NULL,
+ ADD COLUMN created_at timestamptz NOT NULL DEFAULT now();
+ALTER TABLE admin_identity ADD COLUMN created_at timestamptz NOT NULL DEFAULT now(),
+ ADD COLUMN created_by uuid REFERENCES admin_identity,
+ ADD COLUMN suspended_at timestamptz;
+-- C49: proposer-less bootstrap purpose (AF-14) and its one-way switch.
+ALTER TABLE factor_enrollment_proposal ALTER COLUMN proposer_id DROP NOT NULL,
+ DROP CONSTRAINT factor_enrollment_proposal_purpose_check,
+ ADD CONSTRAINT factor_enrollment_proposal_purpose_check CHECK(purpose IN ('invitation','recovery','bootstrap')),
+ ADD CONSTRAINT factor_enrollment_bootstrap_proposer CHECK((purpose = 'bootstrap') = (proposer_id IS NULL));
+CREATE TABLE bootstrap_state(singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton), disabled_at timestamptz);
+-- C50: WebAuthn credential id as base64url text, plus transports.
+ALTER TABLE admin_factor ALTER COLUMN credential_id TYPE text USING encode(credential_id,'base64'),
+ ADD CONSTRAINT admin_factor_credential_length CHECK(length(credential_id) BETWEEN 16 AND 1400),
+ ADD COLUMN transports text[] NOT NULL DEFAULT '{}';
+-- C51: reason code for denied or failed attempts; codes only, never payloads.
+ALTER TABLE admin_audit ADD COLUMN reason text CHECK(reason ~ '^[a-z_]{1,64}$'),
+ ADD CONSTRAINT admin_audit_outcome CHECK(outcome IN ('success','denied','failed'));
+-- C53: reviewer qualification per review type and locale.
+CREATE TABLE reviewer_qualification(
+ admin_id uuid NOT NULL REFERENCES admin_identity,
+ kind text NOT NULL CHECK(kind IN ('clinical','license','locale')),
+ locale text NOT NULL DEFAULT '*' CHECK(locale IN ('*','ru','kk','en')),
+ granted_by uuid NOT NULL REFERENCES admin_identity, granted_at timestamptz NOT NULL DEFAULT now(),
+ PRIMARY KEY(admin_id,kind,locale), CHECK((kind = 'locale') = (locale <> '*')), CHECK(granted_by <> admin_id)
+);
+-- C58: a review records the revision and hash it approved; in-place revision
+-- bumps invalidate it by mismatch instead of a foreign key.
+ALTER TABLE revision_review DROP CONSTRAINT revision_review_revision_id_content_hash_fkey,
+ ADD COLUMN revision bigint NOT NULL CHECK(revision>0);
+-- C59: signed catalog releases; exact bytes, key id, strictly increasing sequence.
+CREATE TABLE catalog_release(
+ sequence bigint PRIMARY KEY CHECK(sequence>0), body text NOT NULL,
+ signature text NOT NULL CHECK(signature ~ '^[A-Za-z0-9_-]{86}$'),
+ key_id text NOT NULL CHECK(key_id ~ '^[a-z0-9-]{1,64}$'),
+ issued_at timestamptz NOT NULL, expires_at timestamptz NOT NULL, CHECK(expires_at>issued_at)
+);
