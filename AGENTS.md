@@ -1,5 +1,5 @@
 # AGENTS.md — инструкции Claude и другим coding agents
-1. Прочитать README и документы 01–53 и contracts/, в особенности Product, Engine, Safety, Data model и Acceptance tests.
+1. Прочитать README и документы 01–55 и contracts/, в особенности Product, Engine, Safety, Data model и Acceptance tests.
 2. Документы — DRAFT: не трактовать психологические гипотезы как утверждённые клинические протоколы. Не публиковать health claims без независимой экспертизы.
 3. Разработка вертикальными срезами: local shell → tasks → progress → limits feasibility → optional cloud; каждый срез включает тесты, доступность и ошибки.
 4. Главный сценарий работает офлайн, без аккаунта и ИИ. ИИ никогда не является authority для safety и не меняет ограничения.

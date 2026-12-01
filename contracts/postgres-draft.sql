@@ -68,7 +68,7 @@ CREATE TABLE observation (timezone text NOT NULL,
  CHECK(value IS NULL OR (value>=0 AND (metric='screen_minutes' OR (source='manual' AND value<=1000 AND value=trunc(value))))), CHECK(metric='screen_minutes' OR source='manual'), PRIMARY KEY(owner_id,id), CHECK((coverage='missing' AND value IS NULL) OR (coverage<>'missing' AND value IS NOT NULL))
 );
 CREATE TABLE check_in (timezone text NOT NULL, 
- owner_id uuid REFERENCES account(id), id uuid, measure text NOT NULL CHECK(measure IN ('perceived_control','perceived_difficulty','perceived_fatigue','perceived_rest','perceived_tension','perceived_functioning')),
+ owner_id uuid REFERENCES account(id), id uuid, measure text NOT NULL CHECK(measure IN ('perceived_control','perceived_difficulty','perceived_fatigue','perceived_rest','perceived_tension','perceived_functioning','perceived_burden','wellbeing_change')),
  value numeric NOT NULL CHECK(value IN (0,1,2,3,4)), local_date date NOT NULL, revision bigint NOT NULL CHECK(revision>0),
  PRIMARY KEY(owner_id,id)
 );

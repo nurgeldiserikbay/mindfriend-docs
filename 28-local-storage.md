@@ -13,11 +13,12 @@ Separate encrypted database per guest/account workspace; random workspace UUID, 
 | task_event | operation_id | occurrence_id, type, occurred_at, payload |
 | observation | id | source, metric, scope_hash, local_date, coverage, nullable value |
 | check_in | id | measure, value, local_date, revision |
-| journal_entry | id | ciphertext, key_version, revision |
+| journal_entry | id | ciphertext, key_version, revision, kind (journal/task_artifact), occurrence_id nullable |
 | proposal | id | enrollment_id, base_revision, patch, expiry, status |
 | consent | purpose/revision | decision, policy_version, timestamp |
 | restriction_rule | id | device_id, scope, consent_revision, expiry, mode, state |
-| safety_control | singleton | disable_epoch, hold, updated_at |
+| safety_control | singleton | disable_epoch, hold, hold_epoch, updated_at; authoritative hold (54) |
+| safety_resource | package/country/id/locale | signed bundled crisis resources, never synced (55) |
 | notification_job | id | occurrence_id, revision, scheduled_at, status |
 | outbox | operation_id | entity, base_revision, payload, purpose, status |
 | sync_state | singleton | cursor, account_id, last_success |

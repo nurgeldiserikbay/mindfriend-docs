@@ -78,3 +78,5 @@ All contracts remain drafts until validation and gate acceptance. No clinical or
 - [52. MVP metric registry](52-metric-registry.md)
 
 - [53. Recovery verification](53-recovery-verification.md)
+- [54. Safety signal, hold authority, weekly review inputs](54-safety-signal-and-hold.md)
+- [55. Offline crisis resources](55-crisis-resources.md)

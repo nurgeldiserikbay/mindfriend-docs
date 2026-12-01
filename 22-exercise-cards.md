@@ -5,6 +5,9 @@ Status: draft; original product exercises, not clinically approved. All cards in
 ## Runtime contract
 Fields: id, version, method_id, instruction, completion_artifact, duration_hint, stop_conditions, exclusions, source_ids, locale, review_status. Default stop: discomfort, worsening distress, fatigue, unsafe situation or user request. For P04 never reduce sleep opportunity; P05 no trauma exposure or crisis coaching; P03 no forced focus; P01 never block essential communication. For explicit danger use SOS flow. Adaptation: offer shorter/simpler task, repeat, skip or pause; no automatic escalation. Every source_ids list remains empty until individual evidence review; method references are hypotheses, not citations.
 
+## Completion artifact storage (normative, 2026-12-01)
+Свободный текст, который пользователь вводит как артефакт выполнения («Одна запись», «Список шагов», «Один план» и т.п.), является чувствительным и хранится **только** как зашифрованная запись `journal_entry` с `kind=task_artifact` и `occurrence_id`. `task_event.payload` никогда не содержит свободного текста пользователя: только структурные поля (тип, время, ссылки, коды выбора). Артефакт всегда необязателен: выполнение можно отметить без текста. Синхронизация артефактов подчиняется тем же правилам, что дневник (`sync` + `diary_sync`, 46); при отзыве `diary_sync` они не уходят в облако. В экспорт входят вместе с дневником. ИИ не получает артефакты без отдельного согласия (13). Облачная проекция (`JournalSync`, PostgreSQL) для полей `kind/occurrence_id` выравнивается отдельно (36, C20). Тесты: ART-01 выполнение без текста; ART-02 текст не попадает в task_event/outbox task_event; ART-03 без `diary_sync` артефакт не синхронизируется; ART-04 удаление задачи из истории не удаляет артефакт молча; ART-05 экспорт содержит артефакты.
+
 ## P01
 | Card | Method | Instruction (RU draft) | Completion artifact |
 |---|---|---|---|

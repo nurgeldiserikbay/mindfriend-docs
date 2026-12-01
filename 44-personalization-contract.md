@@ -1,7 +1,7 @@
 # 44. Personalization contract
 Draft normative supplement to 20 and 23. No new clinical programs, diagnostic scoring or autonomous AI.
 ## Inputs
-Explicit user-selected primary program, task cap 0..3, availability, quiet hours, preferred duration, current stage, pinned approved locale/version, accessibility preferences, optional burden/wellbeing check-in and explicit safety signal. Missing input remains unknown. Do not infer mental illness, addiction severity or safety from usage, journal, missed tasks or demographic attributes. Journal and AI are not engine inputs.
+Explicit user-selected primary program, task cap 0..3, availability, quiet hours, preferred duration, current stage, pinned approved locale/version, accessibility preferences, optional burden/wellbeing check-in (`perceived_burden`, `wellbeing_change`, mapping in 54) and explicit safety signal (SIG-A/SIG-B in 54). Missing input remains unknown. Do not infer mental illness, addiction severity or safety from usage, journal, missed tasks or demographic attributes. Journal and AI are not engine inputs.
 ## Decision order
 1. Emergency override disables restrictions independently of scheduling. Revoked consent disables corresponding data processing; local manual mode remains available.
 2. Explicit danger routes to quick support and sets safety hold. Hold prevents new coaching tasks and escalation; no inference of recovery. Release follows explicit user action and safety rules.

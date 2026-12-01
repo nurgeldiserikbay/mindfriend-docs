@@ -1,6 +1,9 @@
 # 25. Restriction engine — normative draft
 ## Capability and authority
 Local device only. Capability states unknown, unsupported, available, authorized, revoked, error. Modes off, reminder, OS-enforced (only after policy and device validation). No remote activation, accessibility workaround, uninstall prevention or blocking essential communication. Unknown capability defaults to reminder or off.
+## Reminder mode definition (normative, 2026-12-01)
+`reminder` в MVP означает **только локальное уведомление по расписанию** в начале выбранного окна (и, по выбору пользователя, одно в конце), например «Начинается ваше окно без скроллинга». Он не определяет, какое приложение открыто, не использует AccessibilityService, не опрашивает UsageStatsManager в фоне и не показывает оверлеи поверх чужих приложений. Уведомления reminder учитываются в общем лимите и тихих часах (BR-16) и отключаются `disableAll()`. Подсказка «при открытии выбранного приложения» — отдельная будущая возможность, требующая device spike, оценки батареи (NFR10) и policy review (14); до этого её нельзя обещать в UI. Тесты: REM-01 reminder не запрашивает Usage Access/Accessibility; REM-02 уважает тихие часы и лимит; REM-03 `disableAll()` отменяет запланированные reminder; REM-04 нет фонового polling.
+
 ## Rule model
 id UUID, device_id, optional enrollment_id, app identifiers selected by user, timezone, weekday windows, mode, enabled, consent_revision, rule_revision, expires_at. No indefinite enforced rule: proposed maximum authorization period seven days, renewable explicitly. No automatic extension. Store local only; cloud may store non-actionable preferences with consent.
 ## State machine
