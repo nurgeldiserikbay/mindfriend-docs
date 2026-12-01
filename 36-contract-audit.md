@@ -30,6 +30,23 @@ Status: partial review, not release approval. Reviewed 26-storage-contract, 28-l
 | C26 | 52 lists two P05 check-ins (`perceived_tension`, `perceived_functioning`); catalog field `check_in_measure` holds one | front asks only `perceived_tension`; catalog/schema decision pending |
 | C27 | Proposal expiry and review "adequate coverage" thresholds unspecified (44) | front uses 7-day expiry and "≥1 check-in or ≥1 ended task in 7 days"; owner decision pending |
 | C28 | Manual observation scope hash for P01 `screen_minutes` undefined without app selection | front uses `manual:<metric>`; to be revisited with restriction scope (25) |
+| C29 | `restriction_rule` has no schedule, time zone or end-reminder choice | front [#9](https://github.com/nurgeldiserikbay/mindfriend-front/pull/9) migration V5 `restriction_rule.schedule` + `rule_reminder_job`; shared contract alignment pending |
+| C30 | `account.email` stored in plaintext | back [#1](https://github.com/nurgeldiserikbay/mindfriend-back/pull/1): `email_digest` (unique) + `email_ciphertext`; reference DDL alignment pending |
+| C31 | `auth_challenge` lacks e-mail ciphertext and creation time for delivery and cooldown | back #1 adds both; reference DDL alignment pending |
+| C32 | Exact retry of challenge/verify/enroll (AUTH-24..27) has no storage; draft covered refresh only | back #1 `auth_replay`; reference DDL alignment pending |
+| C33 | Access token format unspecified (27) | back #1 uses HS256 with `sub`, `sid`, `did`, 10 min; owner/ADR acceptance pending |
+| C34 | `consent` has no stable id for Ack and change feed | back [#2](https://github.com/nurgeldiserikbay/mindfriend-back/pull/2) adds `id`; OpenAPI alignment pending |
+| C35 | No delete operation for observation, check-in, goal, journal; tombstones only from account deletion | open: needs API decision |
+| C36 | Batch `Idempotency-Key` on `/sync` redundant with per-operation ids | back #2 validates the header only; OpenAPI clarification pending |
+| C37 | Import commit returns only `Success`; client cannot learn server ids | back [#3](https://github.com/nurgeldiserikbay/mindfriend-back/pull/3) keeps local ids when free, provenance stores mapping; OpenAPI alignment pending |
+| C38 | Enrollment import records need `timezone`, `locale` absent from `EnrollmentView` | back #3 adds them at record level; OpenAPI alignment pending |
+| C39 | `export_job` lacks consent revisions, artifact digest/size, completion, failure, idempotency digest | back [#4](https://github.com/nurgeldiserikbay/mindfriend-back/pull/4) migration 0006; reference DDL alignment pending |
+| C40 | `export_token` lacks session, device, key and request digests and sealed issuance result for replay | back #4; reference DDL alignment pending |
+| C41 | `artifact_cleanup` lacks job id and upload deadline; `deletion_job` lacks request key digest | back #4; reference DDL alignment pending |
+| C42 | Export/deletion function owners and worker logins not named in 47 | back #4 `mf_fn_export`, `mf_fn_deletion`, two worker logins; 47 update pending |
+| C43 | `recovery_state` (generation, ledger watermark) absent from reference DDL | back [#5](https://github.com/nurgeldiserikbay/mindfriend-back/pull/5) migration 0007; 53 alignment pending |
+| C44 | Server pause/stop/hold do not specify task occurrence cancellation (23) | back [#6](https://github.com/nurgeldiserikbay/mindfriend-back/pull/6): no cascade, client syncs its own events; owner decision pending |
+| C45 | Offline client cannot name an unseen event when correcting it | back #6: `task_event.id = operation_id`; reference DDL alignment pending |
 ## Closure
 Each finding requires linked changed files, positive and negative tests, reviewer and commit. SQL edits alone do not count as executed tests. No production data or deployment. Clinical, legal and device approvals remain independent gates.
 
