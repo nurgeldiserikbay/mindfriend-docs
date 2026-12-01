@@ -94,4 +94,4 @@ Docs pinned at `6f2aef3`. Flutter 3.50.1 / Dart 3.14. Every PR ran `flutter anal
 Not done in S0–S2, by plan: S3 hold UI and release flow, verified crisis resources, OS notification scheduling, privacy screen and export (ART-05); S4 cloud. Interim answers to open owner questions are recorded in front `docs/s0-baseline.md`: after card 12 → maintenance, no new cards; crisis numbers dev build only; KK/EN copy needs native review.
 - [ ] Owner accepts proposed ADR-24–28 (40).
 - [ ] Contract gaps C24–C28 (36) resolved in shared contracts.
-- [ ] Contract gaps C30–C45 (36) found while building back S4 resolved in shared contracts (OpenAPI, reference DDL, 47, 53).
+- [ ] Contract gaps C29–C45 (36) found while building S3–S4 resolved in shared contracts (OpenAPI, reference DDL, 47, 53).

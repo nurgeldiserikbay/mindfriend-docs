@@ -30,6 +30,7 @@ Status: partial review, not release approval. Reviewed 26-storage-contract, 28-l
 | C26 | 52 lists two P05 check-ins (`perceived_tension`, `perceived_functioning`); catalog field `check_in_measure` holds one | front asks only `perceived_tension`; catalog/schema decision pending |
 | C27 | Proposal expiry and review "adequate coverage" thresholds unspecified (44) | front uses 7-day expiry and "≥1 check-in or ≥1 ended task in 7 days"; owner decision pending |
 | C28 | Manual observation scope hash for P01 `screen_minutes` undefined without app selection | front uses `manual:<metric>`; to be revisited with restriction scope (25) |
+| C29 | `restriction_rule` has no schedule, time zone or end-reminder choice | front [#9](https://github.com/nurgeldiserikbay/mindfriend-front/pull/9) migration V5 `restriction_rule.schedule` + `rule_reminder_job`; shared contract alignment pending |
 | C30 | `account.email` stored in plaintext | back [#1](https://github.com/nurgeldiserikbay/mindfriend-back/pull/1): `email_digest` (unique) + `email_ciphertext`; reference DDL alignment pending |
 | C31 | `auth_challenge` lacks e-mail ciphertext and creation time for delivery and cooldown | back #1 adds both; reference DDL alignment pending |
 | C32 | Exact retry of challenge/verify/enroll (AUTH-24..27) has no storage; draft covered refresh only | back #1 `auth_replay`; reference DDL alignment pending |
