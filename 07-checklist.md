@@ -17,7 +17,7 @@
 - [x] Flutter app shell, onboarding и guest mode. Evidence: front [#1](https://github.com/nurgeldiserikbay/mindfriend-front/pull/1), [#2](https://github.com/nurgeldiserikbay/mindfriend-front/pull/2); host tests only, device spike pending (ADR-24).
 - [x] Локальные immutable программы и упражнения (draft content, not clinically approved). Evidence: front [#3](https://github.com/nurgeldiserikbay/mindfriend-front/pull/3).
 - [x] Task scheduler + states + idempotent events + DST. Evidence: front [#3](https://github.com/nurgeldiserikbay/mindfriend-front/pull/3), [#4](https://github.com/nurgeldiserikbay/mindfriend-front/pull/4).
-- [ ] Journal, check-ins, weekly review, адаптация с подтверждением. Check-ins/review/proposals: front [#5](https://github.com/nurgeldiserikbay/mindfriend-front/pull/5); journal and artifacts: front [#6](https://github.com/nurgeldiserikbay/mindfriend-front/pull/6) (pending merge).
+- [x] Journal, check-ins, weekly review, адаптация с подтверждением. Evidence: front [#5](https://github.com/nurgeldiserikbay/mindfriend-front/pull/5), [#6](https://github.com/nurgeldiserikbay/mindfriend-front/pull/6); export of artifacts (ART-05) and journal sync consent wait for U17/S4.
 - [ ] Offline SOS, notifications, локальная privacy. Partial: generic emergency text without numbers (U15), reminder selection logic without OS scheduling; hold UI, privacy screen and verified resources are S3.
 - [ ] Unit/widget/integration accessibility tests. Partial: unit and widget tests (incl. 200% text scale, semantics) run in front CI; device integration and TalkBack audit pending.
 
@@ -89,7 +89,7 @@ Docs pinned at `6f2aef3`. Flutter 3.50.1 / Dart 3.14. Every PR ran `flutter anal
 | S2-01 | front #3 | d050908 | Versioned draft catalog 5×12, deterministic scheduler, program choice, baseline (U03/U04/U05) | ENG-01..06, BR-T01..06, DST gap/overlap |
 | S2-02 | front #4 | 628b0d4 | Task events with idempotency and revisions, reschedule, pause/resume/stop, daily cap, reminder selection, calendar | IT/BR-T idempotency, stale revision, cap, quiet hours |
 | S2-03 | front #5 | caeb892 | Completion, baseline comparison, check-ins, weekly review (54 mapping), proposals with base revision and expiry | ENG-07..12, WR-01..05, MET-06/07, OBS-03/04/06/10, BR-T07/T08/T18, PER-02/03/10/14, SIG-04 |
-| S2-04 | front #6 | pending | Encrypted journal (U14), task artifacts, manual observations | ART-01..04, MET-01, lost-key lock, UX16 |
+| S2-04 | front #6 | 12f0fef | Encrypted journal (U14), task artifacts, manual observations | ART-01..04, MET-01, lost-key lock, UX16 |
 
 Not done in S0–S2, by plan: S3 hold UI and release flow, verified crisis resources, OS notification scheduling, privacy screen and export (ART-05); S4 cloud. Interim answers to open owner questions are recorded in front `docs/s0-baseline.md`: after card 12 → maintenance, no new cards; crisis numbers dev build only; KK/EN copy needs native review.
 - [ ] Owner accepts proposed ADR-24–28 (40).
