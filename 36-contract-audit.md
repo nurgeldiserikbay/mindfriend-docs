@@ -25,6 +25,11 @@ Status: partial review, not release approval. Reviewed 26-storage-contract, 28-l
 | C21 | Weekly review burden/wellbeing absent from contracts | `perceived_burden`, `wellbeing_change` added to OpenAPI, SQLite, PostgreSQL; fixtures added; mapping in 54 |
 | C22 | No storage for offline crisis resources | specified in 55; SQLite `safety_resource` + fixtures added; verified contacts pending |
 | C23 | Restriction `reminder` mode undefined | defined in 25 as schedule-only local notification |
+| C24 | Plan settings (stage, task cap 0–3, availability window, quiet hours, start and baseline dates, plan revision) and lifecycle transitions have no shared entity | front stores them in app-only `enrollment_plan` and `enrollment_transition` (migration V2); OpenAPI/PostgreSQL alignment pending before S4 sync |
+| C25 | Resume target after pause (doc 20 "resume to prior state") not stored | front adds `enrollment_plan.paused_from` (migration V3); contract alignment pending |
+| C26 | 52 lists two P05 check-ins (`perceived_tension`, `perceived_functioning`); catalog field `check_in_measure` holds one | front asks only `perceived_tension`; catalog/schema decision pending |
+| C27 | Proposal expiry and review "adequate coverage" thresholds unspecified (44) | front uses 7-day expiry and "≥1 check-in or ≥1 ended task in 7 days"; owner decision pending |
+| C28 | Manual observation scope hash for P01 `screen_minutes` undefined without app selection | front uses `manual:<metric>`; to be revisited with restriction scope (25) |
 ## Closure
 Each finding requires linked changed files, positive and negative tests, reviewer and commit. SQL edits alone do not count as executed tests. No production data or deployment. Clinical, legal and device approvals remain independent gates.
 

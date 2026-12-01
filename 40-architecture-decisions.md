@@ -25,5 +25,10 @@ Status: proposed baseline for owner approval, not evidence of implementation.
 | ADR-21 | Explicit danger signal = dedicated "unsafe now" action (U15) or opt-in check-in question; opening SOS is not a signal | Hold on any SOS open deters help-seeking; inference from data is unsafe | 54 SIG |
 | ADR-22 | Local hold authority is workspace `safety_control`; enrollment fields are projection; activation pauses nonterminal enrollment | Two sources of truth diverge; hold must exist without a program | 54 HOLD-09–12 |
 | ADR-23 | Weekly review uses only `perceived_burden` and `wellbeing_change` (0–4) with fixed mapping | Undefined inputs make adaptation nondeterministic | 52, 54 WR |
+| ADR-24 | Local encrypted SQLite via `package:sqlite3` + SQLite3MultipleCiphers; 256-bit key in Android Keystore / iOS Keychain (`flutter_secure_storage`), excluded from backup | sqflite_sqlcipher (untestable on host), sqlcipher_flutter_libs (EOL) | 26, 28; proposed, device spike pending |
+| ADR-25 | Pure Dart core (`lib/core`): engine, scheduler, progress free of Flutter, unit-tested on host | Logic inside widgets | 23, 44; proposed |
+| ADR-26 | No third-party state management in MVP: ChangeNotifier + InheritedNotifier | riverpod / bloc | proposed; revisit when sync arrives |
+| ADR-27 | Material widgets from `package:material_ui` (Flutter 3.50) | deprecated `flutter/material.dart` path | proposed |
+| ADR-28 | Journal and task artifacts encrypted per field (AES-256-GCM, separate keystore key, AAD binds row id/kind/occurrence/key version); lost key locks the journal, never resets it | Database-level encryption only | 22, 26, 28, 33; proposed |
 ## Change control
 Each decision needs owner, date, accepted commit, alternatives and impact on requirements, API, SQL, UX, privacy and tests. Superseding decisions must reference previous IDs; no silent replacement. Clinical, legal, device/store and security reviews remain independent gates. Do not treat proposed limits, session durations or commercial terms as approved.
