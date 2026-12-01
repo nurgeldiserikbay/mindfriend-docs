@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "MindFriend API draft",
-    "version": "0.13.0-draft",
+    "version": "0.14.0-draft",
     "description": "Contract baseline; response domain schemas and authentication lifecycle require further specification."
   },
   "servers": [
@@ -1685,7 +1685,8 @@
               }
             }
           }
-        }
+        },
+        "description": "The Idempotency-Key header is required and validated; deduplication is per operation by operationId (C36)."
       }
     },
     "/me/export": {
@@ -3075,7 +3076,7 @@
             }
           }
         },
-        "description": "Atomically recheck consent, preview hash, expiry and cloud revision; remap local IDs, preserve provenance, consume preview; stale preview returns 409. Never overwrite cloud history."
+        "description": "Atomically recheck consent, preview hash, expiry and cloud revision; remap local IDs, preserve provenance, consume preview; stale preview returns 409. Never overwrite cloud history. Local IDs are kept when free on the server; otherwise a new ID is assigned and the mapping is kept in provenance. The client learns resulting IDs through the change feed (C37)."
       }
     },
     "/me/export/{id}": {
@@ -3991,6 +3992,84 @@
           }
         },
         "description": "Atomically consume verified pending credential, accept current terms, create account/device/feed state and session. No optional consent granted."
+      }
+    },
+    "/catalog": {
+      "get": {
+        "operationId": "getCatalog",
+        "security": [],
+        "description": "Public. Conditional with If-None-Match against the ETag \"catalog-<sequence>\".",
+        "parameters": [
+          {
+            "name": "If-None-Match",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Latest release",
+            "headers": {
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CatalogEnvelope"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Not modified"
+          },
+          "404": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -5994,12 +6073,29 @@
               },
               "payload": {
                 "$ref": "#/components/schemas/EnrollmentView"
+              },
+              "timezone": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "description": "IANA zone of the enrollment (C38)."
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "ru",
+                  "kk",
+                  "en"
+                ],
+                "description": "Content locale of the pinned version (C38)."
               }
             },
             "required": [
               "category",
               "localId",
-              "payload"
+              "payload",
+              "timezone",
+              "locale"
             ],
             "additionalProperties": false
           },
@@ -6480,6 +6576,30 @@
             "const": true
           }
         }
+      },
+      "CatalogEnvelope": {
+        "type": "object",
+        "description": "Latest signed release byte-exact (admin format mindfriend.catalog/1). Clients verify the Ed25519 signature against pinned keys and never trust the server for integrity (C59, ADR-14).",
+        "properties": {
+          "body": {
+            "type": "string",
+            "description": "Canonical JSON release body."
+          },
+          "signature": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{86}$"
+          },
+          "keyId": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]{1,64}$"
+          }
+        },
+        "required": [
+          "body",
+          "signature",
+          "keyId"
+        ],
+        "additionalProperties": false
       }
     }
   }

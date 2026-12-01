@@ -317,3 +317,80 @@ CREATE INDEX artifact_cleanup_claim ON artifact_cleanup(next_attempt_at,lease_un
 ALTER TABLE artifact_cleanup ENABLE ROW LEVEL SECURITY;
 ALTER TABLE artifact_cleanup FORCE ROW LEVEL SECURITY;
 -- No runtime policy or direct grant; scoped worker functions pending.
+
+-- ---------------------------------------------------------------------------
+-- Implementation alignment (36 C30–C45, C59, C61): columns and tables the
+-- cloud service added (mindfriend-back migrations 0002–0009). Grants and
+-- role policies stay in the grants drafts and in 51.
+
+-- C30: identity as keyed digest plus service-key ciphertext; no plaintext e-mail.
+ALTER TABLE account DROP COLUMN email;
+ALTER TABLE account ADD COLUMN email_digest bytea NOT NULL UNIQUE,
+ ADD COLUMN email_ciphertext bytea NOT NULL;
+-- C31: delivery and cooldown need the ciphertext and creation time.
+ALTER TABLE auth_challenge ADD COLUMN email_ciphertext bytea NOT NULL,
+ ADD COLUMN created_at timestamptz NOT NULL DEFAULT now();
+CREATE INDEX auth_challenge_identity ON auth_challenge(email_digest,created_at);
+CREATE INDEX auth_challenge_device ON auth_challenge(device_id,created_at);
+-- C32: exact retry of challenge/verify/enroll (AUTH-24..27); ciphertext only, short TTL.
+CREATE TABLE auth_replay (
+ route text NOT NULL CHECK(route IN ('challenge','verify','enroll')),
+ key_digest bytea NOT NULL, request_digest bytea NOT NULL, result_ciphertext bytea NOT NULL,
+ owner_id uuid, session_id uuid, refresh_digest bytea,
+ created_at timestamptz NOT NULL DEFAULT now(), expires_at timestamptz NOT NULL CHECK(expires_at>created_at),
+ PRIMARY KEY(route,key_digest), CHECK((session_id IS NULL) = (refresh_digest IS NULL))
+);
+CREATE INDEX auth_replay_expiry ON auth_replay(expires_at);
+ALTER TABLE auth_replay ENABLE ROW LEVEL SECURITY;
+ALTER TABLE auth_replay FORCE ROW LEVEL SECURITY;
+-- C34: stable consent id for ConsentAck and the change feed.
+ALTER TABLE consent ADD COLUMN id uuid NOT NULL DEFAULT gen_random_uuid() UNIQUE;
+-- C39: export job consent revisions, artifact metadata, failure and idempotency digest.
+ALTER TABLE export_job ADD COLUMN sync_revision bigint NOT NULL DEFAULT 0,
+ ADD COLUMN diary_revision bigint NOT NULL DEFAULT 0,
+ ADD COLUMN request_key_digest bytea,
+ ADD COLUMN artifact_digest bytea,
+ ADD COLUMN artifact_size bigint CHECK(artifact_size>=0),
+ ADD COLUMN completed_at timestamptz,
+ ADD COLUMN failure text CHECK(failure IN ('cancelled','consent_changed','account_inactive','too_large','error')),
+ ADD CONSTRAINT export_completed_fields CHECK(status <> 'completed' OR
+  (artifact_digest IS NOT NULL AND artifact_size IS NOT NULL AND completed_at IS NOT NULL)),
+ ADD CONSTRAINT export_failure_status CHECK((failure IS NULL) = (status <> 'failed'));
+CREATE UNIQUE INDEX export_job_request ON export_job(owner_id,request_key_digest);
+CREATE UNIQUE INDEX export_job_one_pending ON export_job(owner_id) WHERE status = 'pending';
+-- C40: download token bound to session and device; sealed result for exact replay.
+ALTER TABLE export_token ADD COLUMN session_id uuid NOT NULL,
+ ADD COLUMN device_id uuid NOT NULL,
+ ADD COLUMN key_digest bytea NOT NULL,
+ ADD COLUMN request_digest bytea NOT NULL,
+ ADD COLUMN result_ciphertext bytea NOT NULL;
+CREATE UNIQUE INDEX export_token_key ON export_token(owner_id,key_digest);
+CREATE INDEX export_token_expiry ON export_token(expires_at);
+-- C41: upload intent registered before any external write (RET-25); deletion replay key (RET-13).
+ALTER TABLE artifact_cleanup ADD COLUMN job_id uuid,
+ ADD COLUMN upload_until timestamptz NOT NULL DEFAULT now();
+ALTER TABLE deletion_job ADD COLUMN request_key_digest bytea;
+-- C43: active recovery generation and replayed ledger watermark (53, DR16).
+CREATE TABLE recovery_state (
+ singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton),
+ generation integer NOT NULL DEFAULT 1 CHECK(generation>0),
+ ledger_seq bigint NOT NULL DEFAULT 0 CHECK(ledger_seq>=0),
+ restored_at timestamptz
+);
+ALTER TABLE recovery_state ENABLE ROW LEVEL SECURITY;
+ALTER TABLE recovery_state FORCE ROW LEVEL SECURITY;
+-- C25: resume target after pause.
+ALTER TABLE enrollment ADD COLUMN paused_from text CHECK(paused_from IN ('baseline','active','maintenance')),
+ ADD CONSTRAINT enrollment_paused_from CHECK(paused_from IS NULL OR state = 'paused');
+-- C45: an offline client names its own events: event id = operation id.
+ALTER TABLE task_event ADD CONSTRAINT task_event_id_is_operation CHECK(id = operation_id);
+-- C59: signed catalog releases, served byte-exact; public approved metadata only.
+CREATE TABLE catalog_release (
+ sequence bigint PRIMARY KEY CHECK(sequence>0), body text NOT NULL,
+ signature text NOT NULL CHECK(signature ~ '^[A-Za-z0-9_-]{86}$'),
+ key_id text NOT NULL CHECK(key_id ~ '^[a-z0-9-]{1,64}$'),
+ issued_at timestamptz NOT NULL, expires_at timestamptz NOT NULL,
+ imported_at timestamptz NOT NULL DEFAULT now()
+);
+-- C61: title and the release sequence that last set the version.
+ALTER TABLE program_version ADD COLUMN title text, ADD COLUMN catalog_sequence bigint;
