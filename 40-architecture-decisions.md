@@ -22,5 +22,8 @@ Status: proposed baseline for owner approval, not evidence of implementation.
 | ADR-18 | Explicit staged guest import | Automatic migration violates consent | 38 |
 | ADR-19 | No provider/region selection until legal review | Premature hosting decision risks residency breach | 16,34 |
 | ADR-20 | CI validates contracts before implementation | Manual review alone misses structural defects | docs-contracts.yml |
+| ADR-21 | Explicit danger signal = dedicated "unsafe now" action (U15) or opt-in check-in question; opening SOS is not a signal | Hold on any SOS open deters help-seeking; inference from data is unsafe | 54 SIG |
+| ADR-22 | Local hold authority is workspace `safety_control`; enrollment fields are projection; activation pauses nonterminal enrollment | Two sources of truth diverge; hold must exist without a program | 54 HOLD-09–12 |
+| ADR-23 | Weekly review uses only `perceived_burden` and `wellbeing_change` (0–4) with fixed mapping | Undefined inputs make adaptation nondeterministic | 52, 54 WR |
 ## Change control
 Each decision needs owner, date, accepted commit, alternatives and impact on requirements, API, SQL, UX, privacy and tests. Superseding decisions must reference previous IDs; no silent replacement. Clinical, legal, device/store and security reviews remain independent gates. Do not treat proposed limits, session durations or commercial terms as approved.

@@ -19,6 +19,12 @@ Status: partial review, not release approval. Reviewed 26-storage-contract, 28-l
 | C15 | Task event projection not formalized in DDL | partial: transition/fold rules specified; event sequence and projection DDL added in both stores; late confirmation API added; transaction tests pending |
 | C16 | Safety hold lifecycle absent from API/storage | partial: explicit endpoints, epoch and transaction rules added; dedicated sync routing specified in 46; durable queue schema and execution tests pending |
 | C17 | Personalization proposal patch and rationale absent | partial: typed API patch added; persistence and action consistency validation pending |
+| C18 | Explicit danger signal undefined | specified in 54 (SIG-A/B); owner/clinical approval and UI copy pending |
+| C19 | Safety hold had two sources of truth; no hold without enrollment | specified in 54; SQLite `safety_control.hold_epoch` added; transaction tests pending |
+| C20 | Completion artifacts could store free text unencrypted in task_event | specified in 22; SQLite `journal_entry.kind/occurrence_id` + fixtures added; PostgreSQL and `JournalSync` alignment pending |
+| C21 | Weekly review burden/wellbeing absent from contracts | `perceived_burden`, `wellbeing_change` added to OpenAPI, SQLite, PostgreSQL; fixtures added; mapping in 54 |
+| C22 | No storage for offline crisis resources | specified in 55; SQLite `safety_resource` + fixtures added; verified contacts pending |
+| C23 | Restriction `reminder` mode undefined | defined in 25 as schedule-only local notification |
 ## Closure
 Each finding requires linked changed files, positive and negative tests, reviewer and commit. SQL edits alone do not count as executed tests. No production data or deployment. Clinical, legal and device approvals remain independent gates.
 

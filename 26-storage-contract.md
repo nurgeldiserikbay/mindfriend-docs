@@ -14,7 +14,7 @@ SQLite local source of truth for daily loop; PostgreSQL optional cloud replica. 
 | task_event | id | owner_id, occurrence_id, operation_id, type, occurred_at, payload; unique owner/operation_id |
 | observation | id | owner_id, metric, source, local_date, coverage, value nullable, scope_hash; missing requires null |
 | check_in | id | owner_id, measure, value, local_date, revision |
-| journal_entry | id | owner_id, ciphertext, key_version, revision, deleted_at |
+| journal_entry | id | owner_id, ciphertext, key_version, revision, deleted_at, kind journal/task_artifact, occurrence_id nullable (54/22) |
 | adaptation_proposal | id | enrollment_id, base_revision, patch, status, expires_at |
 | restriction_rule_local | id | device_id, consent_revision, expiry, mode, revision |
 | sync_change | owner_id,cursor | entity_type, entity_id, revision, tombstone |

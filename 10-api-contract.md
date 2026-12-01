@@ -1,5 +1,5 @@
 # 10. API v1 — draft contract
-Не является полноценным OpenAPI. Local guest mode не требует сервера. Base path `/v1`, ISO 8601 timestamps (UTC для фактов, IANA timezone для локальных правил).
+**Устарело как источник формата:** wire-format authority — [contracts/openapi.json](contracts/openapi.json) (см. 27). Эта таблица оставлена как краткий обзор; при расхождении действует OpenAPI. Local guest mode не требует сервера. Base path `/v1`, ISO 8601 timestamps (UTC для фактов, IANA timezone для локальных правил).
 
 ## Общие правила
 Успех: `{ "data": ..., "meta": ... }`. Ошибка: `{ "error": { "code": "...", "message": "...", "details": [] }, "request_id": "..." }`. HTTP 400 malformed, 401 unauthenticated, 403 forbidden, 404 отсутствует/чужой объект (не раскрывать наличие), 409 conflict/stale, 422 domain error, 429 rate limit, 503 unavailable.
@@ -42,5 +42,5 @@ Response:
 ## Security and paging
 Cursor pagination, default 25 max 100. Admin API отдельно, RBAC и MFA. Rate limits, no sensitive error payloads. Export/delete + delayed resync require integration tests. AI gateway cannot write task state, restrictions or send third-party messages.
 
-## Remaining contract task
-Сформировать валидный `openapi.yaml` OpenAPI 3.1 со схемами, examples, error responses, securitySchemes и contract tests. Пока это таблица решений, не machine-readable API.
+## Status
+Машиночитаемый контракт OpenAPI 3.1 существует в `contracts/openapi.json` и проверяется CI (`scripts/validate_contracts.py`). Перечень событий задач и полей см. там (включая `cancelled`, `in_progress`, `corrected`); контрактные тесты приложения остаются задачей реализации.

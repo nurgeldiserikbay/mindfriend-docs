@@ -4327,7 +4327,9 @@
               "perceived_fatigue",
               "perceived_rest",
               "perceived_tension",
-              "perceived_functioning"
+              "perceived_functioning",
+              "perceived_burden",
+              "wellbeing_change"
             ]
           },
           "value": {
@@ -6405,7 +6407,9 @@
               "perceived_fatigue",
               "perceived_rest",
               "perceived_tension",
-              "perceived_functioning"
+              "perceived_functioning",
+              "perceived_burden",
+              "wellbeing_change"
             ]
           },
           "value": {

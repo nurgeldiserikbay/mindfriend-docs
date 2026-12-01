@@ -1,10 +1,10 @@
 # 03. Движок задач, расписания, адаптации
 ## Состояния
-Enrollment: `draft → baseline → active → maintenance → completed`; из baseline/active/maintenance доступны `paused` и `stopped`. Возобновление — только с подтверждением. `safety_hold` запрещает усиление программы.
+Enrollment: `draft → baseline → active → maintenance → completed`; из baseline/active/maintenance доступны `paused` и `stopped`. Возобновление — только с подтверждением. Safety hold ортогонален lifecycle: при активации нетерминальная программа переводится в `paused`, усиление запрещено; локальный источник истины — `safety_control` (45, 54).
 Task: `planned → in_progress → done/skipped/cancelled`. Просрочка вычисляется; перенос связан с исходной occurrence, не создаёт двойной нагрузки.
 
 ## Планировщик
-Вход: календарь, IANA timezone, занятость, сон, quiet hours, preferred windows, program version и предел нагрузки. По умолчанию 1–3 необязательных задания в день — продуктовая гипотеза. Не ставить во время сна. При конфликте предлагать другое окно. DST: хранить локальное намерение + timezone и разрешать ambiguous local times; notification idempotency по task_id + occurrence.
+Вход: календарь, IANA timezone, занятость, сон, quiet hours, preferred windows, program version и предел нагрузки. По умолчанию одна новая необязательная карточка в день, явные повторы до лимита 3 (норматив — 23, 44); продуктовая гипотеза. Не ставить во время сна. При конфликте предлагать другое окно. DST: хранить локальное намерение + timezone и разрешать ambiguous local times; notification idempotency по task_id + occurrence.
 
 ## Weekly adaptation
 ```text

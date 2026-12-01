@@ -84,6 +84,24 @@ try:
     db.execute("DELETE FROM snapshot_stage WHERE snapshot_id='s'")
     assert db.execute("SELECT count(*) FROM snapshot_stage_item").fetchone()[0] == 0
     print("SQLite snapshot fixtures PASS", 5)
+    review_fixtures = [
+        ("INSERT INTO check_in(timezone,id,measure,value,local_date,revision) VALUES('Asia/Almaty','c1','perceived_burden',3,'2026-12-01',1)", True),
+        ("INSERT INTO check_in(timezone,id,measure,value,local_date,revision) VALUES('Asia/Almaty','c2','wellbeing_change',0,'2026-12-01',1)", True),
+        ("INSERT INTO check_in(timezone,id,measure,value,local_date,revision) VALUES('Asia/Almaty','c3','wellbeing_change',5,'2026-12-01',1)", False),
+        ("INSERT INTO journal_entry(id,ciphertext,key_version,revision,kind) VALUES('j1',x'00',1,1,'task_artifact')", False),
+        ("INSERT INTO journal_entry(id,ciphertext,key_version,revision,kind,occurrence_id) VALUES('j2',x'00',1,1,'journal','missing')", False),
+        ("INSERT INTO journal_entry(id,ciphertext,key_version,revision) VALUES('j3',x'00',1,1)", True),
+        ("INSERT INTO safety_resource VALUES('2026.12.0','KZ','emergency-112','emergency','ru','112',NULL,'24/7','https://example.invalid','2026-12-01',0,'pending')", False),
+        ("INSERT INTO safety_resource VALUES('2026.12.0','KZ','emergency-112','emergency','ru','112','112','24/7','https://example.invalid','2026-12-01',0,'pending')", True),
+    ]
+    for sql, expected in review_fixtures:
+        try:
+            db.execute(sql)
+            actual = True
+        except sqlite3.IntegrityError:
+            actual = False
+        assert actual == expected, f"review fixture: {sql}: {actual} != {expected}"
+    print("SQLite review/safety fixtures PASS", len(review_fixtures))
 except Exception as exc:
     errors.append(f"SQLite: {exc}")
 for error in errors:
