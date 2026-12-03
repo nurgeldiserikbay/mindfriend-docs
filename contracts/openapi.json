@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "MindFriend API draft",
-    "version": "0.18.0-draft",
+    "version": "0.19.0-draft",
     "description": "Contract baseline; response domain schemas and authentication lifecycle require further specification."
   },
   "servers": [
@@ -3998,7 +3998,7 @@
       "get": {
         "operationId": "getCatalog",
         "security": [],
-        "description": "Public. Conditional with If-None-Match against the ETag \"catalog-<sequence>\".",
+        "description": "Public. Conditional with If-None-Match against the ETag \"catalog-<sequence>\". Each package carries `cards` (CardBody, admin OpenAPI 0.6.0-draft) inside the signed bytes, so card text is covered by the signature (C56, C60); a package without `cards` predates C56 and carries ids only.",
         "parameters": [
           {
             "name": "If-None-Match",
