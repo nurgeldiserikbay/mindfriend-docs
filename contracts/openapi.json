@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "MindFriend API draft",
-    "version": "0.16.0-draft",
+    "version": "0.17.0-draft",
     "description": "Contract baseline; response domain schemas and authentication lifecycle require further specification."
   },
   "servers": [
@@ -4071,6 +4071,357 @@
           }
         }
       }
+    },
+    "/journal-key": {
+      "get": {
+        "operationId": "getJournalKey",
+        "description": "Requires sync and diary_sync consent. 404 when no key exists yet.",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/JournalKeyEnvelope"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "putJournalKey",
+        "description": "Requires sync and diary_sync consent. Stale expectedRevision returns 409 stale_revision; keyVersion other than current or current+1 returns 422.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JournalKeyWrite"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/JournalKeyEnvelope"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/journal": {
+      "delete": {
+        "operationId": "deleteCloudJournal",
+        "description": "Explicit user action: deletes every cloud journal entry (ciphertext cleared, tombstones in the feed). The key envelope stays so other devices keep working; account deletion removes it. Local entries stay.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Ack"
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -5476,6 +5827,40 @@
               "payload"
             ],
             "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "operationId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "entityId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "baseRevision": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "kind": {
+                "const": "journalDelete"
+              },
+              "payload": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {},
+                "description": "Explicit user deletion; the feed then carries a journalEntry tombstone."
+              }
+            },
+            "required": [
+              "operationId",
+              "entityId",
+              "baseRevision",
+              "kind",
+              "payload"
+            ],
+            "additionalProperties": false
           }
         ]
       },
@@ -6235,7 +6620,8 @@
           "ciphertext",
           "keyVersion"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "ADR-29: ciphertext under the account journal key, AAD 'mf-journal|{entityId}|v{keyVersion}'. Kind, task link, date and text are inside the ciphertext only."
       },
       "ExportStatus": {
         "type": "object",
@@ -7012,6 +7398,103 @@
           "occurredAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "JournalKdf": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "alg",
+          "salt",
+          "memoryKiB",
+          "iterations",
+          "parallelism"
+        ],
+        "properties": {
+          "alg": {
+            "const": "argon2id"
+          },
+          "salt": {
+            "type": "string",
+            "minLength": 22,
+            "maxLength": 88,
+            "description": "base64, 16-64 bytes"
+          },
+          "memoryKiB": {
+            "type": "integer",
+            "minimum": 19456,
+            "maximum": 1048576
+          },
+          "iterations": {
+            "type": "integer",
+            "minimum": 2,
+            "maximum": 10
+          },
+          "parallelism": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 4
+          }
+        }
+      },
+      "JournalKeyEnvelope": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "ADR-29: the account journal key wrapped by a key derived from the user's passphrase. The server cannot unwrap it.",
+        "required": [
+          "keyVersion",
+          "revision",
+          "kdf",
+          "wrappedKey"
+        ],
+        "properties": {
+          "keyVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "kdf": {
+            "$ref": "#/components/schemas/JournalKdf"
+          },
+          "wrappedKey": {
+            "type": "string",
+            "minLength": 60,
+            "maxLength": 256,
+            "description": "base64 of AES-256-GCM(format 1 | nonce 12 | key 32 + tag 16) under the passphrase-derived key; AAD 'mf-journal-key|v{keyVersion}'"
+          }
+        }
+      },
+      "JournalKeyWrite": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "expectedRevision 0 creates (keyVersion 1). Same keyVersion re-wraps (passphrase change). keyVersion+1 replaces the key (forgotten passphrase); older entries stay unreadable until a device re-uploads them.",
+        "required": [
+          "expectedRevision",
+          "keyVersion",
+          "kdf",
+          "wrappedKey"
+        ],
+        "properties": {
+          "expectedRevision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "keyVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "kdf": {
+            "$ref": "#/components/schemas/JournalKdf"
+          },
+          "wrappedKey": {
+            "type": "string",
+            "minLength": 60,
+            "maxLength": 256,
+            "description": "base64 of AES-256-GCM(format 1 | nonce 12 | key 32 + tag 16) under the passphrase-derived key; AAD 'mf-journal-key|v{keyVersion}'"
           }
         }
       }
