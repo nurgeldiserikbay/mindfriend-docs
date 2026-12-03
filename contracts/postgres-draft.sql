@@ -426,3 +426,19 @@ ALTER TABLE sync_change DROP CONSTRAINT sync_change_entity_type_check,
  ADD CONSTRAINT sync_change_entity_type_check CHECK(entity_type IN ('enrollment','enrollmentTransition','task','observation','checkIn','consent','goal','journalEntry'));
 ALTER TABLE sync_snapshot_item DROP CONSTRAINT sync_snapshot_item_entity_type_check,
  ADD CONSTRAINT sync_snapshot_item_entity_type_check CHECK(entity_type IN ('enrollment','enrollmentTransition','task','observation','checkIn','consent','goal','journalEntry'));
+-- ADR-29 journal sync: the account journal key wrapped by a passphrase-derived key.
+-- The server stores the envelope only and can never unwrap it.
+CREATE TABLE journal_key (
+ owner_id uuid PRIMARY KEY REFERENCES account(id),
+ key_version integer NOT NULL CHECK(key_version>0),
+ revision bigint NOT NULL CHECK(revision>0),
+ kdf_salt bytea NOT NULL CHECK(octet_length(kdf_salt) BETWEEN 16 AND 64),
+ kdf_memory_kib integer NOT NULL CHECK(kdf_memory_kib BETWEEN 19456 AND 1048576),
+ kdf_iterations integer NOT NULL CHECK(kdf_iterations BETWEEN 2 AND 10),
+ kdf_parallelism integer NOT NULL CHECK(kdf_parallelism BETWEEN 1 AND 4),
+ wrapped_key bytea NOT NULL CHECK(octet_length(wrapped_key) BETWEEN 45 AND 192),
+ updated_at timestamptz NOT NULL DEFAULT now()
+);
+ALTER TABLE journal_key ENABLE ROW LEVEL SECURITY;
+ALTER TABLE journal_key FORCE ROW LEVEL SECURITY;
+CREATE POLICY owner_scope ON journal_key USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
