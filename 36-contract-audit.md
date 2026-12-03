@@ -57,11 +57,11 @@ Status: partial review, not release approval. Reviewed 26-storage-contract, 28-l
 | C53 | Reviewer qualification per review type and locale has no table or API (31) | admin #2 `reviewer_qualification`; aligned in `contracts/` (docs #5); doc 31 text pending |
 | C54 | Restoring a suspended admin needs a dual-control operation | open: not built |
 | C55 | Support ticket intake from the user API unspecified; no ticket table in reference DDL | admin #2 tables only; intake API decision pending |
-| C56 | Draft content is title + card ids; no admin schema for card bodies or the safety resource directory (A10, ADM11) | open: content model decision pending |
+| C56 | Draft content is title + card ids; no admin schema for card bodies or the safety resource directory (A10, ADM11) | cards decided 2026-12-03: fixed per-locale fields as in the app catalog (`CardBody`, admin-openapi 0.6.0-draft, doc 29 Card bodies), admin #6; safety resource directory still open |
 | C57 | `GET /audit` `actorId` must be nullable (failed logins) | admin #2; aligned in `contracts/` (docs #5) |
 | C58 | `revision_review` FK cannot coexist with in-place revision bumps | admin #2 stores revision + hash per review; aligned in `contracts/` (docs #5) |
 | C59 | Signed catalog release format, sequence, key id and client `catalog_state` not in contracts | admin [#3](https://github.com/nurgeldiserikbay/mindfriend-admin/pull/3), back #7, front #10/#15; release table and `GET /catalog` aligned in `contracts/` (docs #5); pinned production keys are an owner decision (INF07) |
-| C60 | Catalog carries card ids but no card bodies; card instruction endpoint needs a body format (C56) | back [#7](https://github.com/nurgeldiserikbay/mindfriend-back/pull/7); open with C56 |
+| C60 | Catalog carries card ids but no card bodies; card instruction endpoint needs a body format (C56) | signed release packages carry `cards` (openapi 0.19.0-draft); back #12 validates them on import, front #20 uses the signed texts in place of the bundled ones |
 | C61 | `program_version` needs `title` and the catalog sequence that set it | back #7 migration 0009; aligned in `contracts/` (docs #5) |
 | C62 | No endpoint lists pending role, invitation or recovery proposals; ids passed out of band | decided 2026-12-03: `GET /approvals` lists what the caller may approve (not own, not about self, no credentials); admin-openapi 0.5.0-draft; admin #5 |
 | C63 | No endpoint returns an existing session's CSRF token, so reload means a new sign-in | admin #4: intended under 37 (no tokens in browser storage); recorded in 37 (docs #5) |
