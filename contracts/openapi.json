@@ -4329,7 +4329,7 @@
                   "type": "object",
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/Ack"
+                      "$ref": "#/components/schemas/Success"
                     }
                   },
                   "required": [
