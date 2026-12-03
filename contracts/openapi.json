@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "MindFriend API draft",
-    "version": "0.15.0-draft",
+    "version": "0.16.0-draft",
     "description": "Contract baseline; response domain schemas and authentication lifecycle require further specification."
   },
   "servers": [
@@ -4249,11 +4249,18 @@
             },
             "then": {
               "required": [
-                "windowStart",
-                "windowEnd",
                 "localDate",
                 "timezone"
-              ]
+              ],
+              "description": "C69: windowStart and windowEnd are both set (timed reschedule) or both null/absent (date-only reschedule; the server clears the window).",
+              "dependentRequired": {
+                "windowStart": [
+                  "windowEnd"
+                ],
+                "windowEnd": [
+                  "windowStart"
+                ]
+              }
             }
           },
           {
