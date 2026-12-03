@@ -95,5 +95,5 @@ Not done in S0–S2, by plan: S3 hold UI and release flow, verified crisis resou
 - [ ] Owner accepts proposed ADR-24–28 (40).
 - [ ] Contract gaps C24–C28 (36) resolved in shared contracts.
 - [ ] Contract gaps C29–C45 (36) found while building S3–S4 resolved in shared contracts (OpenAPI, reference DDL, 47, 53). Partial: C30–C32, C34, C36–C43, C45 aligned (docs #5); C29, C33, C35, C44 need decisions.
-- [ ] Contract gaps C46–C63 (36) found while building S5 resolved in shared contracts (admin OpenAPI, reference DDL, 31, 37, 48). Partial: C46–C53, C57–C59, C61, C63 aligned (docs #5); C54–C56, C60, C62 need decisions.
+- [ ] Contract gaps C46–C63 (36) found while building S5 resolved in shared contracts (admin OpenAPI, reference DDL, 31, 37, 48). Partial: C46–C53, C57–C59, C61, C63 aligned (docs #5); C62 decided and built (admin #5); C54–C56, C60 need decisions.
 - [ ] Contract gaps C64–C68 (36) found while connecting the app to the cloud resolved (enrollment creation and taskCreate in the cloud service, step-up, journal key scheme, client SQLite draft, ledger provisioning).
