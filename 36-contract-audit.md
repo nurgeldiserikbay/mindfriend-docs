@@ -70,7 +70,7 @@ Status: partial review, not release approval. Reviewed 26-storage-contract, 28-l
 | C66 | Journal sync across devices needs a shared journal key scheme | front excludes journal from sync and import until ADR-28 is decided |
 | C67 | Client-only tables: `sync_shadow` (SQLite V7) and the account binding of a local workspace are not in the SQLite draft | front S4-05b; SQLite draft alignment pending |
 | C68 | Deletion ledger must exist before traffic; absence is treated as loss and deletion returns 503 | back `FileDeletionLedger.init` is a deployment step; record in 34/53 with the production ledger provider (owner decision) |
-| C69 | `TaskEvent` `rescheduled` requires a window, but the device can reschedule an unscheduled task (date only); such events and their effect stay local | front #16 keeps them on the device; API decision on a date-only reschedule pending |
+| C69 | `TaskEvent` `rescheduled` requires a window, but the device can reschedule an unscheduled task (date only); such events and their effect stay local | owner decision 2026-12-03: the server accepts a date-only reschedule (localDate and timezone, window both null) and clears the window; openapi 0.16.0-draft, see 46 C69 |
 ## Closure
 Each finding requires linked changed files, positive and negative tests, reviewer and commit. SQL edits alone do not count as executed tests. No production data or deployment. Clinical, legal and device approvals remain independent gates.
 
