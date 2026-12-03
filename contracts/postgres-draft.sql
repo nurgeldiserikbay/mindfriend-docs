@@ -332,6 +332,11 @@ ALTER TABLE auth_challenge ADD COLUMN email_ciphertext bytea NOT NULL,
  ADD COLUMN created_at timestamptz NOT NULL DEFAULT now();
 CREATE INDEX auth_challenge_identity ON auth_challenge(email_digest,created_at);
 CREATE INDEX auth_challenge_device ON auth_challenge(device_id,created_at);
+-- C65: step-up codes are bound to one session and never open a session.
+ALTER TABLE auth_challenge
+ ADD COLUMN purpose text NOT NULL DEFAULT 'sign_in' CHECK(purpose IN ('sign_in','step_up')),
+ ADD COLUMN session_id uuid,
+ ADD CONSTRAINT auth_challenge_step_up_session CHECK((purpose='step_up')=(session_id IS NOT NULL));
 -- C32: exact retry of challenge/verify/enroll (AUTH-24..27); ciphertext only, short TTL.
 CREATE TABLE auth_replay (
  route text NOT NULL CHECK(route IN ('challenge','verify','enroll')),
