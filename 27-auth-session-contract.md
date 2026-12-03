@@ -11,6 +11,8 @@ Guest workspace has random local UUID and device-protected encryption key, not a
 | POST /v1/auth/logout | authenticated session | 200 Success |
 | GET /v1/me/sessions | bearer | 200 session list (id, device label, createdAt, lastSeenAt, current) |
 | DELETE /v1/me/sessions/{id} | bearer, recent authentication | 200 Success |
+| POST /v1/auth/step-up/challenge | bearer; Idempotency-Key | 200 ChallengeView; code to the session's own account e-mail (C65) |
+| POST /v1/auth/step-up/verify | bearer, challengeId, code; Idempotency-Key | 200 StepUpView (recentAuthAt); renews recent authentication of this session only, no new tokens; 409 invalid_code |
 | POST /v1/me/import/preview | bearer, counts and selected categories only | 200 previewId, conflicts, expiresAt |
 | POST /v1/me/import/commit | bearer, previewId, operationId, selected records | 200 accepted/rejected/conflicts |
 ## OTP
