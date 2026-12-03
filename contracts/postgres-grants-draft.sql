@@ -12,7 +12,7 @@ REVOKE EXECUTE ON ALL FUNCTIONS IN SCHEMA public FROM PUBLIC;
 GRANT USAGE ON SCHEMA public TO mf_user_runtime;
 GRANT SELECT ON program_version,program_card TO mf_user_runtime;
 GRANT SELECT,INSERT,UPDATE ON goal,enrollment,task_occurrence,observation,check_in,journal_entry,adaptation_proposal TO mf_user_runtime;
-GRANT SELECT,INSERT ON task_event,consent,sync_change TO mf_user_runtime;
+GRANT SELECT,INSERT ON task_event,enrollment_transition,consent,sync_change TO mf_user_runtime;
 GRANT SELECT,INSERT,UPDATE ON idempotency TO mf_user_runtime;
 -- Row locking requires UPDATE privilege; only a harmless self-assignment column is granted.
 GRANT SELECT ON sync_owner_state TO mf_user_runtime;

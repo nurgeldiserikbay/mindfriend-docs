@@ -208,3 +208,33 @@ BEGIN
  UPDATE artifact_cleanup SET verified_deleted_at=now(),lease_id=NULL,worker_id=NULL,lease_until=NULL WHERE id=j;
 END $cleanup$;
 ROLLBACK;
+
+-- C24: plan columns set together; transitions carry codes only.
+BEGIN;
+INSERT INTO account(id,email_digest,email_ciphertext,status) VALUES ('00000000-0000-0000-0000-000000000003',decode(md5('c@example.invalid'),'hex'),decode('00','hex'),'active');
+INSERT INTO program_version VALUES ('p','1','ru','hash','approved',now()+interval '1 day');
+INSERT INTO enrollment(owner_id,id,program_id,version,locale,state,timezone,revision,stage,task_cap,available_start,available_end,quiet_start,quiet_end,start_local_date)
+ VALUES ('00000000-0000-0000-0000-000000000003','10000000-0000-0000-0000-000000000003','p','1','ru','active','UTC',1,'practice',2,480,1260,1320,420,current_date);
+DO $plan$
+DECLARE o uuid := '00000000-0000-0000-0000-000000000003'; e uuid := '10000000-0000-0000-0000-000000000003';
+BEGIN
+ BEGIN
+ UPDATE enrollment SET task_cap=NULL WHERE owner_id=o AND id=e;
+ RAISE EXCEPTION 'partial plan accepted';
+ EXCEPTION WHEN check_violation THEN NULL; END;
+ BEGIN
+ UPDATE enrollment SET task_cap=4 WHERE owner_id=o AND id=e;
+ RAISE EXCEPTION 'task cap above 3 accepted';
+ EXCEPTION WHEN check_violation THEN NULL; END;
+ BEGIN
+ UPDATE enrollment SET available_end=available_start WHERE owner_id=o AND id=e;
+ RAISE EXCEPTION 'empty availability window accepted';
+ EXCEPTION WHEN check_violation THEN NULL; END;
+ INSERT INTO enrollment_transition(owner_id,id,enrollment_id,kind,from_value,to_value,occurred_at) VALUES (o,gen_random_uuid(),e,'state','baseline','active',now());
+ BEGIN
+ INSERT INTO enrollment_transition(owner_id,id,enrollment_id,kind,from_value,to_value,occurred_at) VALUES (o,gen_random_uuid(),e,'cause',NULL,'Felt bad today',now());
+ RAISE EXCEPTION 'free text transition accepted';
+ EXCEPTION WHEN check_violation THEN NULL; END;
+ INSERT INTO sync_change(owner_id,entity_type,entity_id,revision) VALUES(o,'enrollmentTransition',gen_random_uuid(),1);
+END $plan$;
+ROLLBACK;

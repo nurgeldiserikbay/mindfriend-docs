@@ -11,6 +11,8 @@ BEGIN
  IF has_table_privilege('mf_deletion_worker','account','DELETE') THEN RAISE EXCEPTION 'unscoped deletion granted'; END IF;
  IF has_schema_privilege('mf_user_runtime','public','CREATE') THEN RAISE EXCEPTION 'runtime schema creation granted'; END IF;
  IF NOT has_table_privilege('mf_user_runtime','task_event','INSERT') THEN RAISE EXCEPTION 'event append missing'; END IF;
+ IF has_table_privilege('mf_user_runtime','enrollment_transition','UPDATE') THEN RAISE EXCEPTION 'transition mutation granted'; END IF;
+ IF NOT has_table_privilege('mf_user_runtime','enrollment_transition','INSERT') THEN RAISE EXCEPTION 'transition append missing'; END IF;
  IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname LIKE 'mf_%' AND (rolsuper OR rolbypassrls OR rolcreaterole OR rolcreatedb)) THEN RAISE EXCEPTION 'privileged runtime role'; END IF;
  IF NOT has_column_privilege('mf_user_runtime','sync_owner_state','owner_id','UPDATE') THEN RAISE EXCEPTION 'feed lock privilege missing'; END IF;
  IF has_column_privilege('mf_user_runtime','sync_owner_state','retention_floor','UPDATE') THEN RAISE EXCEPTION 'runtime can advance retention floor'; END IF;

@@ -394,3 +394,35 @@ CREATE TABLE catalog_release (
 );
 -- C61: title and the release sequence that last set the version.
 ALTER TABLE program_version ADD COLUMN title text, ADD COLUMN catalog_sequence bigint;
+-- C24/C64: plan settings share the enrollment row and revision (owner decision
+-- 2026-12-03). Columns are set together; rows from before C24 have no plan.
+ALTER TABLE enrollment ADD COLUMN stage text CHECK(stage IN ('selection','practice','consolidation','maintenance')),
+ ADD COLUMN task_cap integer CHECK(task_cap BETWEEN 0 AND 3),
+ ADD COLUMN available_start integer CHECK(available_start BETWEEN 0 AND 1439),
+ ADD COLUMN available_end integer CHECK(available_end BETWEEN 1 AND 1440),
+ ADD COLUMN quiet_start integer CHECK(quiet_start BETWEEN 0 AND 1439),
+ ADD COLUMN quiet_end integer CHECK(quiet_end BETWEEN 0 AND 1439),
+ ADD COLUMN start_local_date date,
+ ADD COLUMN baseline_start_local_date date,
+ ADD CONSTRAINT enrollment_plan_complete CHECK(
+  (stage IS NULL) = (task_cap IS NULL) AND (stage IS NULL) = (available_start IS NULL)
+  AND (stage IS NULL) = (available_end IS NULL) AND (stage IS NULL) = (quiet_start IS NULL)
+  AND (stage IS NULL) = (quiet_end IS NULL) AND (stage IS NULL) = (start_local_date IS NULL)),
+ ADD CONSTRAINT enrollment_plan_window CHECK(available_end IS NULL OR available_end > available_start);
+-- Append-only lifecycle history: codes only, never free text.
+CREATE TABLE enrollment_transition (
+ owner_id uuid, id uuid, enrollment_id uuid NOT NULL,
+ kind text NOT NULL CHECK(kind IN ('state','stage','cause','review')),
+ from_value text CHECK(from_value IS NULL OR from_value ~ '^[a-z_]{1,40}$'),
+ to_value text NOT NULL CHECK(to_value ~ '^[a-z_]{1,40}$'),
+ occurred_at timestamptz NOT NULL, revision bigint NOT NULL DEFAULT 1 CHECK(revision = 1),
+ PRIMARY KEY(owner_id,id), FOREIGN KEY(owner_id,enrollment_id) REFERENCES enrollment
+);
+CREATE INDEX enrollment_transition_enrollment ON enrollment_transition(owner_id,enrollment_id,occurred_at);
+ALTER TABLE enrollment_transition ENABLE ROW LEVEL SECURITY;
+ALTER TABLE enrollment_transition FORCE ROW LEVEL SECURITY;
+CREATE POLICY owner_scope ON enrollment_transition USING (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid) WITH CHECK (owner_id = nullif(current_setting('app.owner_id',true),'')::uuid);
+ALTER TABLE sync_change DROP CONSTRAINT sync_change_entity_type_check,
+ ADD CONSTRAINT sync_change_entity_type_check CHECK(entity_type IN ('enrollment','enrollmentTransition','task','observation','checkIn','consent','goal','journalEntry'));
+ALTER TABLE sync_snapshot_item DROP CONSTRAINT sync_snapshot_item_entity_type_check,
+ ADD CONSTRAINT sync_snapshot_item_entity_type_check CHECK(entity_type IN ('enrollment','enrollmentTransition','task','observation','checkIn','consent','goal','journalEntry'));

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "MindFriend API draft",
-    "version": "0.14.0-draft",
+    "version": "0.15.0-draft",
     "description": "Contract baseline; response domain schemas and authentication lifecycle require further specification."
   },
   "servers": [
@@ -4127,16 +4127,18 @@
       "EnrollmentCreate": {
         "type": "object",
         "additionalProperties": false,
+        "description": "Online creation with a client-chosen id; same rules as sync kind enrollment at baseRevision 0.",
         "required": [
-          "programVersionId",
-          "timezone"
+          "id",
+          "enrollment"
         ],
         "properties": {
-          "programVersionId": {
-            "type": "string"
+          "id": {
+            "type": "string",
+            "format": "uuid"
           },
-          "timezone": {
-            "type": "string"
+          "enrollment": {
+            "$ref": "#/components/schemas/EnrollmentSync"
           }
         }
       },
@@ -4630,6 +4632,39 @@
           "holdEpoch": {
             "type": "integer",
             "minimum": 0
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ru",
+              "kk",
+              "en"
+            ]
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "pausedFrom": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "baseline",
+              "active",
+              "maintenance",
+              null
+            ]
+          },
+          "plan": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/EnrollmentPlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -4639,7 +4674,11 @@
           "state",
           "safetyHold",
           "revision",
-          "holdEpoch"
+          "holdEpoch",
+          "locale",
+          "timezone",
+          "pausedFrom",
+          "plan"
         ],
         "additionalProperties": false
       },
@@ -4671,6 +4710,59 @@
           "revision": {
             "type": "integer",
             "minimum": 1
+          },
+          "enrollmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sequence": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "effectiveStatus": {
+            "type": "string",
+            "enum": [
+              "planned",
+              "in_progress",
+              "done",
+              "skipped",
+              "cancelled"
+            ],
+            "description": "Stored projection; status adds derived expiry."
+          },
+          "lastEventSequence": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "intendedTime": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "offsetMinutes": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "windowStart": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "windowEnd": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
           }
         },
         "required": [
@@ -4678,7 +4770,16 @@
           "cardId",
           "localDate",
           "status",
-          "revision"
+          "revision",
+          "enrollmentId",
+          "sequence",
+          "effectiveStatus",
+          "lastEventSequence",
+          "intendedTime",
+          "timezone",
+          "offsetMinutes",
+          "windowStart",
+          "windowEnd"
         ],
         "additionalProperties": false
       },
@@ -5306,6 +5407,68 @@
               "payload"
             ],
             "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "operationId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "entityId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "baseRevision": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "kind": {
+                "const": "enrollment"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/EnrollmentSync"
+              }
+            },
+            "required": [
+              "operationId",
+              "entityId",
+              "baseRevision",
+              "kind",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "operationId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "entityId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "baseRevision": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "kind": {
+                "const": "enrollmentTransition"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/EnrollmentTransition"
+              }
+            },
+            "required": [
+              "operationId",
+              "entityId",
+              "baseRevision",
+              "kind",
+              "payload"
+            ],
+            "additionalProperties": false
           }
         ]
       },
@@ -5332,6 +5495,16 @@
               "null"
             ],
             "minimum": 0
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[a-z_]{1,64}$",
+            "description": "Reason for conflict or invalid, e.g. stale_revision, safety_hold_active, natural_key_taken, primary_enrollment_exists."
+          },
+          "canonicalId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "taskCreate natural_key_taken: id of the task that won."
           }
         },
         "required": [
@@ -5742,6 +5915,66 @@
               },
               "kind": {
                 "const": "journalEntry"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "tombstone": {
+                "const": true
+              },
+              "payload": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "entityId",
+              "kind",
+              "revision",
+              "tombstone",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "entityId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "kind": {
+                "const": "enrollmentTransition"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "tombstone": {
+                "const": false
+              },
+              "payload": {
+                "$ref": "#/components/schemas/EnrollmentTransition"
+              }
+            },
+            "required": [
+              "entityId",
+              "kind",
+              "revision",
+              "tombstone",
+              "payload"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "entityId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "kind": {
+                "const": "enrollmentTransition"
               },
               "revision": {
                 "type": "integer",
@@ -6248,8 +6481,7 @@
           "cardId",
           "sequence",
           "localDate",
-          "timezone",
-          "enrollmentRevision"
+          "timezone"
         ],
         "properties": {
           "enrollmentId": {
@@ -6270,10 +6502,6 @@
           "timezone": {
             "type": "string"
           },
-          "enrollmentRevision": {
-            "type": "integer",
-            "minimum": 1
-          },
           "windowStart": {
             "type": [
               "string",
@@ -6287,9 +6515,24 @@
               "null"
             ],
             "format": "date-time"
+          },
+          "intendedTime": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+          },
+          "offsetMinutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": -1080,
+            "maximum": 1080
           }
         },
-        "description": "Server validates pinned card, schedule, cap and enrollment revision. Existing natural key returns conflict for different entity ID; never fabricate completion."
+        "description": "C24/C64: the device builds tasks offline; the server checks the card belongs to the pinned version, the enrollment is not terminal and not under safety hold (conflict, code safety_hold_active). Natural key enrollment+card+sequence: the first id wins; a second id gets conflict with code natural_key_taken and canonicalId, and the client moves its own events onto canonicalId. Never fabricates completion."
       },
       "SnapshotRequest": {
         "type": "object",
@@ -6600,6 +6843,170 @@
           "keyId"
         ],
         "additionalProperties": false
+      },
+      "EnrollmentPlan": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "C24: plan settings synced with the enrollment under one revision. Stage changes only through an accepted weekly-review proposal on the device; start dates are immutable once set; availability and quiet hours are minutes of the local day and shared across devices.",
+        "required": [
+          "stage",
+          "taskCap",
+          "availableStart",
+          "availableEnd",
+          "quietStart",
+          "quietEnd",
+          "startLocalDate",
+          "baselineStartLocalDate"
+        ],
+        "properties": {
+          "stage": {
+            "type": "string",
+            "enum": [
+              "selection",
+              "practice",
+              "consolidation",
+              "maintenance"
+            ]
+          },
+          "taskCap": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 3
+          },
+          "availableStart": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1439
+          },
+          "availableEnd": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1440
+          },
+          "quietStart": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1439
+          },
+          "quietEnd": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1439
+          },
+          "startLocalDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "baselineStartLocalDate": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          }
+        }
+      },
+      "EnrollmentSync": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "C24/C64: device-built enrollment state (sync kind enrollment). baseRevision 0 creates it; later revisions replace state and plan. program, version, locale and start dates are immutable; terminal states stay terminal; resume while a safety hold is active is refused (doc 45). Hold fields are never written through this kind: use the safety-hold endpoints.",
+        "required": [
+          "programId",
+          "version",
+          "locale",
+          "timezone",
+          "state",
+          "pausedFrom",
+          "plan"
+        ],
+        "properties": {
+          "programId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "ru",
+              "kk",
+              "en"
+            ]
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "baseline",
+              "active",
+              "maintenance",
+              "paused",
+              "completed",
+              "stopped"
+            ]
+          },
+          "pausedFrom": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "baseline",
+              "active",
+              "maintenance",
+              null
+            ]
+          },
+          "plan": {
+            "$ref": "#/components/schemas/EnrollmentPlan"
+          }
+        }
+      },
+      "EnrollmentTransition": {
+        "type": "object",
+        "additionalProperties": false,
+        "description": "C24: append-only lifecycle history of codes; never free text. Created once (baseRevision 0), never updated.",
+        "required": [
+          "enrollmentId",
+          "kind",
+          "from",
+          "to",
+          "occurredAt"
+        ],
+        "properties": {
+          "enrollmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "state",
+              "stage",
+              "cause",
+              "review"
+            ]
+          },
+          "from": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-z_]{1,40}$"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^[a-z_]{1,40}$"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       }
     }
   }
