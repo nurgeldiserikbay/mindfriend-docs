@@ -4308,7 +4308,7 @@
     "/journal": {
       "delete": {
         "operationId": "deleteCloudJournal",
-        "description": "Explicit user action: deletes every cloud journal entry (ciphertext cleared, tombstones in the feed). The key envelope stays so other devices keep working; account deletion removes it. Local entries stay.",
+        "description": "Explicit user action: purges the cloud copy (ciphertext cleared, deleted_at set). No feed tombstones, so entries on devices stay; a later write to a purged id is conflict 'deleted' and the device keeps its text as a new entry. The key envelope stays; account deletion removes it.",
         "parameters": [
           {
             "name": "Idempotency-Key",
