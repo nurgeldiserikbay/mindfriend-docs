@@ -97,3 +97,18 @@ Not done in S0–S2, by plan: S3 hold UI and release flow, verified crisis resou
 - [ ] Contract gaps C29–C45 (36) found while building S3–S4 resolved in shared contracts (OpenAPI, reference DDL, 47, 53). Partial: C30–C32, C34, C36–C43, C45 aligned (docs #5); C29, C33, C35, C44 need decisions.
 - [ ] Contract gaps C46–C63 (36) found while building S5 resolved in shared contracts (admin OpenAPI, reference DDL, 31, 37, 48). Partial: C46–C53, C57–C59, C61, C63 aligned (docs #5); C62 decided and built (admin #5); C54–C56, C60 need decisions.
 - [ ] Contract gaps C64–C68 (36) found while connecting the app to the cloud resolved (enrollment creation and taskCreate in the cloud service, step-up, journal key scheme, client SQLite draft, ledger provisioning).
+
+## Content keys, safety directory, ledger pruning — 2026-12-06
+| Item | PR | Scope | Tests |
+|---|---|---|---|
+| INF07 key management (ADR-30) | admin #7 | keyring active/next/retired/revoked, detached signing (pending table, signature upload verified with the active key), reissue, offline `content-key` tool, "Выпуски" screen, runbook | api 260 (keys.test 19), web 21 |
+| INF07 import | back #14 | `revokedKeyIds`; releases by a revoked key refused regardless of sequence; keyring form of `CONTENT_PUBLIC_KEYS` | 199 |
+| INF07 app | front #21 | verifier reads `revokedKeyIds`; V10 `catalog_revoked_key`; revoked keys refused for good | 287 |
+| C68 ledger pruning | back #15 | ledger migration 0002 checkpoint, pruner role, `ledger:prune`, restore gate refuses older backups | 201 |
+| A10 safety directory (ADR-31) | admin #8, back #16, front #22 | doc 55 rows, clinical + per-locale review, independent publish into the signed release, ADM11 | api 296, web 24; back 211; front 295 |
+
+Contracts: admin-openapi 0.7.0-draft (keys, pending release, signature, reissue, safety directory), admin DDL (`catalog_release_pending`, `safety_directory`, `safety_directory_review`).
+- [x] Key rotation and revocation mechanism with tests (INF07); runbook written.
+- [ ] Owner decides where the production content key is stored; first key ceremony; active and next public keys pinned in the app.
+- [ ] Crisis contacts entered and verified in the A10 directory by the responsible person and clinical reviewer (doc 55); none entered yet.
+- [ ] Owner accepts proposed ADR-30 and ADR-31 (40).
