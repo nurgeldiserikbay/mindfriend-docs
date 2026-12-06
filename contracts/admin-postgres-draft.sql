@@ -67,3 +67,33 @@ CREATE TABLE catalog_release(
  key_id text NOT NULL CHECK(key_id ~ '^[a-z0-9-]{1,64}$'),
  issued_at timestamptz NOT NULL, expires_at timestamptz NOT NULL, CHECK(expires_at>issued_at)
 );
+-- INF07/ADR-30: detached signing. Unsigned release bodies wait here for the
+-- offline signature; the accepted signature copies the row into
+-- catalog_release under the same sequence. Insert-only.
+CREATE TABLE catalog_release_pending(
+ sequence bigint PRIMARY KEY CHECK(sequence>0), body text NOT NULL,
+ key_id text NOT NULL CHECK(key_id ~ '^[a-z0-9-]{1,64}$'),
+ issued_at timestamptz NOT NULL, expires_at timestamptz NOT NULL, CHECK(expires_at>issued_at)
+);
+-- A10 (C56): immutable revisions of the whole safety resource directory
+-- (doc 55 rows as JSON) and reviews bound to the exact hash.
+CREATE TABLE safety_directory(
+ revision integer PRIMARY KEY CHECK(revision>0),
+ entries jsonb NOT NULL CHECK(jsonb_typeof(entries)='array' AND jsonb_array_length(entries)<=500),
+ content_hash text NOT NULL CHECK(content_hash ~ '^[0-9a-f]{64}$'),
+ author_id uuid NOT NULL REFERENCES admin_identity,
+ status text NOT NULL CHECK(status IN ('draft','submitted','in_review','approved','rejected','published','superseded')),
+ created_at timestamptz NOT NULL DEFAULT now(), published_at timestamptz,
+ publisher_id uuid REFERENCES admin_identity,
+ CHECK((status='published') <= (published_at IS NOT NULL))
+);
+CREATE UNIQUE INDEX safety_directory_one_live ON safety_directory((true)) WHERE status='published';
+CREATE TABLE safety_directory_review(
+ id uuid PRIMARY KEY, revision integer NOT NULL REFERENCES safety_directory,
+ content_hash text NOT NULL, reviewer_id uuid NOT NULL REFERENCES admin_identity,
+ kind text NOT NULL CHECK(kind IN ('clinical','locale')),
+ locale text NOT NULL CHECK(locale IN ('*','ru','kk','en')),
+ decision text NOT NULL CHECK(decision IN ('approve','reject')),
+ expires_at timestamptz NOT NULL, CHECK((kind='locale') = (locale<>'*')),
+ UNIQUE(revision,content_hash,reviewer_id,kind,locale)
+);
