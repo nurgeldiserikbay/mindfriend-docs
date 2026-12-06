@@ -30,7 +30,7 @@
 ## Gate 3 — облако/контент
 - [ ] Auth/session, owner isolation, optional sync. Partial: back [#1](https://github.com/nurgeldiserikbay/mindfriend-back/pull/1)–[#3](https://github.com/nurgeldiserikbay/mindfriend-back/pull/3), [#6](https://github.com/nurgeldiserikbay/mindfriend-back/pull/6) with PostgreSQL integration tests in CI; not deployed, client not connected, e-mail provider pending.
 - [ ] Tombstone deletion, consent revoke, export. Partial: back [#4](https://github.com/nurgeldiserikbay/mindfriend-back/pull/4), [#5](https://github.com/nurgeldiserikbay/mindfriend-back/pull/5) (export, deletion, retention purge, deletion ledger, restore gate); object storage, ledger storage and retention values are owner decisions; restore drill not run on real infrastructure.
-- [ ] Admin clinical review + audit; migration tests. Partial: admin [#1](https://github.com/nurgeldiserikbay/mindfriend-admin/pull/1)–[#4](https://github.com/nurgeldiserikbay/mindfriend-admin/pull/4) (WebAuthn sign-in with step-up, dual-control roles and enrollment, content workflow with independent review and publish, signed catalog, audit, web client), back [#7](https://github.com/nurgeldiserikbay/mindfriend-back/pull/7) (signed catalog import, rollback protection), front [#10](https://github.com/nurgeldiserikbay/mindfriend-front/pull/10) (release verification, revocation stops tasks); PostgreSQL and widget tests in CI. Not deployed; signing key custody, admin domain and qualified reviewers are owner decisions.
+- [ ] Admin clinical review + audit; migration tests. Partial: admin [#1](https://github.com/nurgeldiserikbay/mindfriend-admin/pull/1)–[#4](https://github.com/nurgeldiserikbay/mindfriend-admin/pull/4) (WebAuthn sign-in with step-up, dual-control roles and enrollment, content workflow with independent review and publish, signed catalog, audit, web client), back [#7](https://github.com/nurgeldiserikbay/mindfriend-back/pull/7) (signed catalog import, rollback protection), front [#10](https://github.com/nurgeldiserikbay/mindfriend-front/pull/10) (release verification, revocation stops tasks); PostgreSQL and widget tests in CI. Not deployed; admin domain and qualified reviewers are owner decisions.
 - [ ] AI gateway optional, no privileged actions, red-team eval.
 
 ## Gate 4 — пилот/релиз
@@ -109,6 +109,7 @@ Not done in S0–S2, by plan: S3 hold UI and release flow, verified crisis resou
 
 Contracts: admin-openapi 0.7.0-draft (keys, pending release, signature, reissue, safety directory), admin DDL (`catalog_release_pending`, `safety_directory`, `safety_directory_review`).
 - [x] Key rotation and revocation mechanism with tests (INF07); runbook written.
-- [ ] Owner decides where the production content key is stored; first key ceremony; active and next public keys pinned in the app.
+- [x] Owner decides where the production content key is stored: encrypted offline file kept by the owner (2026-12-06).
+- [ ] First key ceremony; active and next public keys pinned in the app.
 - [ ] Crisis contacts entered and verified in the A10 directory by the responsible person and clinical reviewer (doc 55); none entered yet.
 - [ ] Owner accepts proposed ADR-30 and ADR-31 (40).
